@@ -9,18 +9,12 @@ import dev.lackluster.hyperx.core.HyperXActivity
 import dev.lackluster.hyperx.ui.layout.HyperXAppLayout
 import dev.lackluster.mihelper.data.Route
 import dev.lackluster.mihelper.app.screen.MainPage
-import dev.lackluster.mihelper.app.screen.AboutPage
 import dev.lackluster.mihelper.app.screen.EmptyPage
-import dev.lackluster.mihelper.app.screen.MiuiHomePage
-import dev.lackluster.mihelper.app.screen.SecurityCenterPage
-import dev.lackluster.mihelper.app.screen.clean.CleanMasterPage
 import dev.lackluster.mihelper.app.screen.settings.ModuleSettingsPage
-import dev.lackluster.mihelper.app.screen.system.SystemFrameworkPage
 import dev.lackluster.mihelper.app.state.GlobalUIViewModel
 import dev.lackluster.hyperx.ui.preference.core.LocalPreferenceActions
 import dev.lackluster.mihelper.app.provider.AppPreferenceActions
 import dev.lackluster.mihelper.app.screen.MenuPage
-import dev.lackluster.mihelper.app.screen.others.OthersPage
 import dev.lackluster.mihelper.app.screen.others.intentresolver.RerankShareTargetsPage
 import dev.lackluster.mihelper.app.screen.systemui.SystemUIPage
 import dev.lackluster.mihelper.app.screen.systemui.icon.detail.IconDetailPage
@@ -59,12 +53,6 @@ class MainActivity : HyperXActivity() {
                         when (key) {
                             is Route.ModuleSettings -> ModuleSettingsPage()
                             is Route.SystemUI -> SystemUIPage()
-                            is Route.SystemFramework -> SystemFrameworkPage()
-                            is Route.MiuiHome -> MiuiHomePage()
-                            is Route.CleanMaster -> CleanMasterPage()
-                            is Route.SecurityCenter -> SecurityCenterPage()
-                            is Route.Others -> OthersPage()
-                            is Route.About -> AboutPage()
                             is Route.Menu -> MenuPage()
 //                            is Route.DevUITest -> UITestPage(navigator, adjustPadding, mode)
                             is Route.StatusBarFont -> StatusBarFontPage()

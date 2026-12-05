@@ -160,15 +160,15 @@ private fun MainPageContent(
             key = "MAIN_SCOPE",
         ) {
             TextPreference(
-                icon = ImageIcon(R.drawable.ic_header_systemui),
-                title = stringResource(R.string.page_systemui),
-                onClick = { onAction(MainPageAction.NavigateTo(Route.SystemUI)) },
-            )
-            TextPreference(
                 icon = ImageIcon(R.drawable.ic_header_security_center),
                 title = stringResource(R.string.page_plus_core),
                 summary = stringResource(R.string.page_plus_core_tips),
                 onClick = { onAction(MainPageAction.NavigateTo(Route.PlusCorePatch)) },
+            )
+            TextPreference(
+                icon = ImageIcon(R.drawable.ic_header_systemui),
+                title = stringResource(R.string.page_systemui),
+                onClick = { onAction(MainPageAction.NavigateTo(Route.SystemUI)) },
             )
             TextPreference(
                 icon = ImageIcon(R.drawable.ic_header_cleaner),
@@ -187,41 +187,6 @@ private fun MainPageContent(
                 title = stringResource(R.string.page_plus_file),
                 summary = stringResource(R.string.page_plus_file_tips),
                 onClick = { onAction(MainPageAction.NavigateTo(Route.PlusFileTransfer)) },
-            )
-            TextPreference(
-                icon = ImageIcon(R.drawable.ic_header_android_green),
-                title = stringResource(R.string.page_android),
-                onClick = { onAction(MainPageAction.NavigateTo(Route.SystemFramework)) },
-            )
-            TextPreference(
-                icon = ImageIcon(R.drawable.ic_header_home),
-                title = stringResource(R.string.page_miui_home),
-                onClick = { onAction(MainPageAction.NavigateTo(Route.MiuiHome)) },
-            )
-            TextPreference(
-                icon = ImageIcon(R.drawable.ic_header_cleaner),
-                title = stringResource(R.string.page_cleaner),
-                onClick = { onAction(MainPageAction.NavigateTo(Route.CleanMaster)) },
-            )
-            TextPreference(
-                icon = ImageIcon(R.drawable.ic_header_security_center),
-                title = stringResource(if (Device.isPad) R.string.page_security_center_pad else R.string.page_security_center),
-                onClick = { onAction(MainPageAction.NavigateTo(Route.SecurityCenter)) },
-            )
-            TextPreference(
-                icon = ImageIcon(R.drawable.ic_header_others),
-                title = stringResource(R.string.page_others),
-                onClick = { onAction(MainPageAction.NavigateTo(Route.Others)) },
-            )
-        }
-        itemPreferenceGroup(
-            key = "MAIN_ABOUT",
-            position = ItemPosition.Last
-        ) {
-            TextPreference(
-                icon = ImageIcon(R.drawable.ic_header_about),
-                title = stringResource(R.string.page_about),
-                onClick = { onAction(MainPageAction.NavigateTo(Route.About)) },
             )
         }
     }

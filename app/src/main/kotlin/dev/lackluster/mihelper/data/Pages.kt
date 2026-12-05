@@ -7,12 +7,6 @@ import kotlinx.serialization.Serializable
 sealed interface Route : NavKey {
     @Serializable data object ModuleSettings : Route
     @Serializable data object SystemUI : Route
-    @Serializable data object SystemFramework : Route
-    @Serializable data object MiuiHome : Route
-    @Serializable data object CleanMaster : Route
-    @Serializable data object SecurityCenter : Route
-    @Serializable data object Others : Route
-    @Serializable data object About : Route
 
     @Serializable data object Menu : Route
     @Serializable data object StatusBarClock : Route
