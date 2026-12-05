@@ -65,10 +65,53 @@ object SharePin : BaseHooker() {
         )
     }
 
+    private fun log(msg: String) {
+        runCatching { android.util.Log.i("MiHelperShare", msg) }
+    }
+
     override fun onStart() {
+        log("onStart in " + android.os.Process.myPid())
         hookCollapsedLimit()
         hookLongPress()
+        hookOnBindView()
         hookRebuild()
+    }
+
+    /** ChooserListAdapter#onBindView(View, TargetInfo, int) —— GridView 列表项绑定入口。 */
+    private fun hookOnBindView() {
+        log("hookOnBindView enter")
+        runCatching {
+            Class.forName("com.android.intentresolver.ChooserListAdapter", false, classLoader)
+                .declaredMethods
+                .filter { it.name == "onBindView" && it.parameterCount == 3 }
+                .forEach { met ->
+                    runCatching {
+                        met.isAccessible = true
+                        log("hookOnBindView installing on " + met.declaringClass.name)
+                        met.hook {
+                            val value = proceed()
+                            runCatching {
+                                adapterRef = WeakReference(thisObject)
+                                val itemView = args.getOrNull(0) as? View
+                                val target = args.getOrNull(1)
+                                if (itemView != null && target != null) {
+                                    bindLongPress(itemView, target)
+                                    log("onBindView bind " + itemView.javaClass.simpleName)
+                                }
+                            }
+                            result(value)
+                        }
+                    }
+                }
+        }
+    }
+
+    private fun bindLongPress(view: View, target: Any) {
+        val activity = findActivity(view.context) ?: return
+        view.setOnLongClickListener {
+            runCatching { showMenu(activity, target) }
+            true
+        }
     }
 
     // ---------------- 折叠数量（同时在这里做排序，onBind 前生效） ----------------
@@ -83,9 +126,12 @@ object SharePin : BaseHooker() {
                     cachedLimit = runCatching {
                         Preferences.Plus.SHARE_COLLAPSE_LIMIT.get().toIntOrNull() ?: DEFAULT_LIMIT
                     }.getOrDefault(DEFAULT_LIMIT).coerceIn(1, 20)
-                    runCatching { reorder(instance) }
-                    lastAdapter = WeakReference(instance)
-                    dirty = false
+                    val ok = runCatching { reorder(instance) }.getOrDefault(false)
+                    log("collapsedLimit dirty pass host=" + instance.javaClass.simpleName + " reorder=" + ok)
+                    if (ok) {
+                        lastAdapter = WeakReference(instance)
+                        dirty = false
+                    }
                 }
                 result(cachedLimit)
             }
@@ -113,8 +159,9 @@ object SharePin : BaseHooker() {
         if (holder == null) return
         if (fieldOrNull(holder, "mIsAllButton") == true) return
         val target = fieldOrNull(holder, "mBoundInfo") ?: return
-        val view = (fieldOrNull(holder, "itemview") as? View)
-            ?: (fieldOrNull(holder, "itemView") as? View) ?: return
+        val view = (callOrNull(holder, "getItemView") as? View)
+            ?: (fieldOrNull(holder, "itemView") as? View)
+            ?: (fieldOrNull(holder, "itemview") as? View) ?: return
         val activity = findActivity(view.context) ?: return
         view.setOnLongClickListener {
             runCatching { showMenu(activity, target) }
@@ -123,6 +170,7 @@ object SharePin : BaseHooker() {
     }
 
     private fun showMenu(activity: Activity, target: Any) {
+        log("showMenu target=" + target.javaClass.simpleName)
         val comp = compKey(target)
         val app = appKey(target)
         if (comp == null && app == null) return
@@ -175,6 +223,7 @@ object SharePin : BaseHooker() {
         AlertDialog.Builder(activity)
             .setTitle(labelOf(target) ?: "分享目标")
             .setItems(items.toTypedArray()) { _, which ->
+                log("menu click " + which + " -> " + items.getOrNull(which))
                 runCatching { actions.getOrNull(which)?.invoke() }
             }
             .setNegativeButton("关闭", null)
@@ -243,14 +292,15 @@ object SharePin : BaseHooker() {
         }
     }
 
-    private fun reorder(host: Any?) {
-        if (host == null) return
-        val ctx = contextOf(host) ?: return
+    private fun reorder(host: Any?): Boolean {
+        if (host == null) { log("reorder: host null"); return false }
+        val ctx = contextOf(host) ?: run { log("reorder: ctx null on " + host.javaClass.simpleName); return false }
         val prefs = ctx.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
         val pinOn = Preferences.Plus.SHARE_PIN.get()
         val hideOn = Preferences.Plus.SHARE_HIDE.get()
         val collectOn = Preferences.Plus.SHARE_COLLAPSE.get()
-        if (!pinOn && !hideOn && !collectOn) return
+        if (!pinOn && !hideOn && !collectOn) { log("reorder: all switches off"); return false }
+        log("reorder host=" + host.javaClass.simpleName)
         val expanded = isGroupTargetExpanded(host)
         val snap = snapshotOf(prefs)
         for (name in arrayOf("mGroupedTargets", "mCallerTargets", "mServiceTargets", "mSortedList", "mDisplayList")) {
@@ -262,6 +312,7 @@ object SharePin : BaseHooker() {
                 reorderField(inner, name, snap, pinOn, hideOn, collectOn, expanded)
             }
         }
+        return true
     }
 
     /** 原地改；列表不可变时替换字段本身。 */
@@ -310,6 +361,7 @@ object SharePin : BaseHooker() {
         val origin = runCatching { field.get(host) }.getOrNull() as? List<Any?> ?: return
         if (origin.isEmpty()) return
         val merged = buildOrdered(origin, snap, pinOn, hideOn, collectOn, expanded)
+        log("reorderField " + name + " " + origin.size + " -> " + merged.size + " same=" + (merged == origin))
         if (merged == origin) return
         val mutated = runCatching {
             @Suppress("UNCHECKED_CAST")
