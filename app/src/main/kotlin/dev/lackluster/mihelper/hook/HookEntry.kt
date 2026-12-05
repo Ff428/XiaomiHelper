@@ -22,6 +22,7 @@ import dev.lackluster.mihelper.hook.scopes.MiIntentResolver
 import dev.lackluster.mihelper.hook.scopes.MiLink
 import dev.lackluster.mihelper.hook.scopes.MiMirror
 import dev.lackluster.mihelper.hook.scopes.MiSettings
+import dev.lackluster.mihelper.hook.scopes.MiShare
 import dev.lackluster.mihelper.hook.scopes.MiTrust
 import dev.lackluster.mihelper.hook.scopes.Mms
 import dev.lackluster.mihelper.hook.scopes.Music
@@ -163,6 +164,12 @@ class HookEntry : XposedModule() {
         Scope.MI_MIRROR -> MiMirror
         Scope.MI_TRUST -> MiTrust
         Scope.MI_SETTINGS -> MiSettings
+        Scope.MI_SHARE -> MiShare
+        Scope.MISHARE_CONNECTIVITY -> MiShare
+        Scope.SECURITY_ADD -> SecurityCenter
+        Scope.AOSP_PACKAGE_INSTALLER -> SecurityCenter
+        Scope.GOOGLE_PACKAGE_INSTALLER -> SecurityCenter
+        Scope.GOOGLE_DOCUMENTS_UI -> DocumentsUI
         Scope.MMS -> Mms
         Scope.MUSIC -> Music
         Scope.PACKAGE_INSTALLER -> PackageInstaller

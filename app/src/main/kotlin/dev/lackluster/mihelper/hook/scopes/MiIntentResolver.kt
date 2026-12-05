@@ -2,6 +2,7 @@ package dev.lackluster.mihelper.hook.scopes
 
 import dev.lackluster.mihelper.hook.base.BaseHooker
 import dev.lackluster.mihelper.hook.rules.intentresolver.RerankTargets
+import dev.lackluster.mihelper.hook.rules.intentresolver.SharePin
 import dev.lackluster.mihelper.hook.rules.intentresolver.SharePanelStyle
 
 object MiIntentResolver : BaseHooker() {
@@ -10,6 +11,7 @@ object MiIntentResolver : BaseHooker() {
 
     override fun onInit() {
         attach(SharePanelStyle)
+        attach(SharePin)
         attach(RerankTargets)
     }
 }

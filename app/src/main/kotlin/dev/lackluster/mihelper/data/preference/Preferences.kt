@@ -79,15 +79,15 @@ object Preferences {
         val USE_PREVIOUS_SIGNATURES = PreferenceKey("plus_use_previous_signatures", false)
         val HIDDEN_API_SYSTEM_APPS = PreferenceKey("plus_hidden_api_system_apps", false)
         // 手机管家
-        val GUARD_INSTALL_INTERCEPT = PreferenceKey("plus_guard_install_intercept", false)
-        val GUARD_ADB_VERIFY = PreferenceKey("plus_guard_adb_verify", false)
+        val GUARD_INSTALL_INTERCEPT = PreferenceKey("plus_guard_install_intercept", true)
+        val GUARD_ADB_VERIFY = PreferenceKey("plus_guard_adb_verify", true)
         // 系统分享
-        val SHARE_PIN = PreferenceKey("plus_share_pin", false)
-        val SHARE_HIDE = PreferenceKey("plus_share_hide", false)
+        val SHARE_PIN = PreferenceKey("plus_share_pin", true)
+        val SHARE_HIDE = PreferenceKey("plus_share_hide", true)
         val SHARE_COLLAPSE = PreferenceKey("plus_share_collapse", false)
         // 文件管理
-        val FILE_PICKER = PreferenceKey("plus_file_picker", false)
-        val MISHARE_MT = PreferenceKey("plus_mishare_mt", false)
+        val FILE_PICKER = PreferenceKey("plus_file_picker", true)
+        val MISHARE_MT = PreferenceKey("plus_mishare_mt", true)
     }
 
     object GuardProvider {

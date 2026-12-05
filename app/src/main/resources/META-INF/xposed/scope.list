@@ -1,7 +1,13 @@
+system
 com.android.systemui
 miui.systemui.plugin
 com.miui.securitycenter
+com.miui.securityadd
+com.miui.packageinstaller
+com.android.packageinstaller
+com.miui.mishare
+com.miui.mishare.connectivity
 com.android.intentresolver
 com.android.documentsui
+com.google.android.documentsui
 com.android.fileexplorer
-com.miui.mishare.connectivity
