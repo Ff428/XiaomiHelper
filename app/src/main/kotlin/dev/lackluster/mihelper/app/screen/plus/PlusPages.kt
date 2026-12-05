@@ -6,7 +6,7 @@ import dev.lackluster.hyperx.ui.layout.HyperXPage
 import dev.lackluster.hyperx.ui.preference.ItemPosition
 import dev.lackluster.hyperx.ui.preference.EditTextPreference
 import dev.lackluster.hyperx.ui.preference.SwitchPreference
-import dev.lackluster.hyperx.ui.preference.core.ValuePosition
+import dev.lackluster.hyperx.ui.preference.ValuePosition
 import dev.lackluster.hyperx.ui.preference.itemPreferenceGroup
 import dev.lackluster.mihelper.R
 import dev.lackluster.mihelper.data.preference.Preferences
