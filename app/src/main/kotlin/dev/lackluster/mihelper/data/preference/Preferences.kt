@@ -65,6 +65,31 @@ object Preferences {
         val MEDIA_AMBIENT_LIGHTING = PreferenceKey("hint_media_ambient_light", true)
     }
 
+    object Plus {
+        // 核心破解
+        val BYPASS_VERIFICATION = PreferenceKey("plus_bypass_verification", false)
+        val BYPASS_DIGEST = PreferenceKey("plus_bypass_digest", false)
+        val BYPASS_EXACT_SIG_MATCH = PreferenceKey("plus_bypass_exact_sig_match", false)
+        val BYPASS_SHARED_USER = PreferenceKey("plus_bypass_shared_user", false)
+        val BYPASS_MIN_SDK = PreferenceKey("plus_bypass_min_sdk", false)
+        val BYPASS_ARSC_ALIGN = PreferenceKey("plus_bypass_arsc_align", false)
+        val BYPASS_BLOCK = PreferenceKey("plus_bypass_block", false)
+        val BYPASS_ISOLATION = PreferenceKey("plus_bypass_isolation", false)
+        val ALLOW_DOWNGRADE = PreferenceKey("plus_allow_downgrade", false)
+        val USE_PREVIOUS_SIGNATURES = PreferenceKey("plus_use_previous_signatures", false)
+        val HIDDEN_API_SYSTEM_APPS = PreferenceKey("plus_hidden_api_system_apps", false)
+        // 手机管家
+        val GUARD_INSTALL_INTERCEPT = PreferenceKey("plus_guard_install_intercept", false)
+        val GUARD_ADB_VERIFY = PreferenceKey("plus_guard_adb_verify", false)
+        // 系统分享
+        val SHARE_PIN = PreferenceKey("plus_share_pin", false)
+        val SHARE_HIDE = PreferenceKey("plus_share_hide", false)
+        val SHARE_COLLAPSE = PreferenceKey("plus_share_collapse", false)
+        // 文件管理
+        val FILE_PICKER = PreferenceKey("plus_file_picker", false)
+        val MISHARE_MT = PreferenceKey("plus_mishare_mt", false)
+    }
+
     object GuardProvider {
         val BLOCK_UPLOAD_APP = PreferenceKey("guard_forbid_upload_app", false)
         val BLOCK_ENV_CHECK = PreferenceKey("guard_block_env_check", false)

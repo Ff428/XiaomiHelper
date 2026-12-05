@@ -1,0 +1,80 @@
+package dev.lackluster.mihelper.app.screen.plus
+
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.res.stringResource
+import dev.lackluster.hyperx.ui.layout.HyperXPage
+import dev.lackluster.hyperx.ui.preference.ItemPosition
+import dev.lackluster.hyperx.ui.preference.SwitchPreference
+import dev.lackluster.hyperx.ui.preference.itemPreferenceGroup
+import dev.lackluster.mihelper.R
+import dev.lackluster.mihelper.data.preference.Preferences
+
+@Composable
+fun PlusCorePatchPage() {
+    val title = stringResource(R.string.page_plus_core)
+    HyperXPage(title = title) {
+        itemPreferenceGroup(
+            key = R.string.page_plus_core,
+            title = title,
+            position = ItemPosition.First
+        ) {
+            SwitchPreference(key = Preferences.Plus.BYPASS_VERIFICATION, title = stringResource(R.string.plus_bypass_verification))
+            SwitchPreference(key = Preferences.Plus.BYPASS_DIGEST, title = stringResource(R.string.plus_bypass_digest))
+            SwitchPreference(key = Preferences.Plus.BYPASS_EXACT_SIG_MATCH, title = stringResource(R.string.plus_bypass_exact_sig_match))
+            SwitchPreference(key = Preferences.Plus.BYPASS_SHARED_USER, title = stringResource(R.string.plus_bypass_shared_user))
+            SwitchPreference(key = Preferences.Plus.BYPASS_MIN_SDK, title = stringResource(R.string.plus_bypass_min_sdk))
+            SwitchPreference(key = Preferences.Plus.BYPASS_ARSC_ALIGN, title = stringResource(R.string.plus_bypass_arsc_align))
+            SwitchPreference(key = Preferences.Plus.BYPASS_BLOCK, title = stringResource(R.string.plus_bypass_block))
+            SwitchPreference(key = Preferences.Plus.BYPASS_ISOLATION, title = stringResource(R.string.plus_bypass_isolation))
+            SwitchPreference(key = Preferences.Plus.ALLOW_DOWNGRADE, title = stringResource(R.string.plus_allow_downgrade))
+            SwitchPreference(key = Preferences.Plus.USE_PREVIOUS_SIGNATURES, title = stringResource(R.string.plus_use_previous_signatures))
+            SwitchPreference(key = Preferences.Plus.HIDDEN_API_SYSTEM_APPS, title = stringResource(R.string.plus_hidden_api_system_apps))
+        }
+    }
+}
+
+@Composable
+fun PlusSecurityGuardPage() {
+    val title = stringResource(R.string.page_plus_guard)
+    HyperXPage(title = title) {
+        itemPreferenceGroup(
+            key = R.string.page_plus_guard,
+            title = title,
+            position = ItemPosition.First
+        ) {
+            SwitchPreference(key = Preferences.Plus.GUARD_INSTALL_INTERCEPT, title = stringResource(R.string.plus_guard_install_intercept))
+            SwitchPreference(key = Preferences.Plus.GUARD_ADB_VERIFY, title = stringResource(R.string.plus_guard_adb_verify))
+        }
+    }
+}
+
+@Composable
+fun PlusShareTargetsPage() {
+    val title = stringResource(R.string.page_plus_share)
+    HyperXPage(title = title) {
+        itemPreferenceGroup(
+            key = R.string.page_plus_share,
+            title = title,
+            position = ItemPosition.First
+        ) {
+            SwitchPreference(key = Preferences.Plus.SHARE_PIN, title = stringResource(R.string.plus_share_pin))
+            SwitchPreference(key = Preferences.Plus.SHARE_HIDE, title = stringResource(R.string.plus_share_hide))
+            SwitchPreference(key = Preferences.Plus.SHARE_COLLAPSE, title = stringResource(R.string.plus_share_collapse))
+        }
+    }
+}
+
+@Composable
+fun PlusFileTransferPage() {
+    val title = stringResource(R.string.page_plus_file)
+    HyperXPage(title = title) {
+        itemPreferenceGroup(
+            key = R.string.page_plus_file,
+            title = title,
+            position = ItemPosition.First
+        ) {
+            SwitchPreference(key = Preferences.Plus.FILE_PICKER, title = stringResource(R.string.plus_file_picker))
+            SwitchPreference(key = Preferences.Plus.MISHARE_MT, title = stringResource(R.string.plus_mishare_mt))
+        }
+    }
+}

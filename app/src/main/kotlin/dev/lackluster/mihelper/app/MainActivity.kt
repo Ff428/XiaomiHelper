@@ -30,6 +30,10 @@ import dev.lackluster.mihelper.app.screen.systemui.media.MediaControlPage
 import dev.lackluster.mihelper.app.screen.systemui.NotifLayoutOptPage
 import dev.lackluster.mihelper.app.screen.systemui.notif.pinned.NotifPinnedAppsPage
 import dev.lackluster.mihelper.app.screen.systemui.statusbar.StatusBarClockPage
+import dev.lackluster.mihelper.app.screen.plus.PlusCorePatchPage
+import dev.lackluster.mihelper.app.screen.plus.PlusFileTransferPage
+import dev.lackluster.mihelper.app.screen.plus.PlusSecurityGuardPage
+import dev.lackluster.mihelper.app.screen.plus.PlusShareTargetsPage
 import dev.lackluster.mihelper.app.screen.systemui.statusbar.StatusBarFontPage
 import org.koin.androidx.compose.koinViewModel
 import org.koin.compose.koinInject
@@ -72,6 +76,10 @@ class MainActivity : HyperXActivity() {
                             is Route.StatusBarIconPosition -> IconPositionPage()
 //                            is Route.DevUITest2 -> MediaActionResizePage(navigator, adjustPadding, "MediaActionResizePage", mode = mode)
                             is Route.RerankShareTargets -> RerankShareTargetsPage()
+                            is Route.PlusCorePatch -> PlusCorePatchPage()
+                            is Route.PlusSecurityGuard -> PlusSecurityGuardPage()
+                            is Route.PlusShareTargets -> PlusShareTargetsPage()
+                            is Route.PlusFileTransfer -> PlusFileTransferPage()
                             is Route.NotifLayoutOpt -> NotifLayoutOptPage()
                             is Route.NotifPinnedApps -> NotifPinnedAppsPage()
                             else -> {}

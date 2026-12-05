@@ -258,6 +258,30 @@ private fun MainPageContent(
                 onClick = { onAction(MainPageAction.NavigateTo(Route.SystemUI)) },
             )
             TextPreference(
+                icon = ImageIcon(R.drawable.ic_header_security_center),
+                title = stringResource(R.string.page_plus_core),
+                summary = stringResource(R.string.page_plus_core_tips),
+                onClick = { onAction(MainPageAction.NavigateTo(Route.PlusCorePatch)) },
+            )
+            TextPreference(
+                icon = ImageIcon(R.drawable.ic_header_cleaner),
+                title = stringResource(R.string.page_plus_guard),
+                summary = stringResource(R.string.page_plus_guard_tips),
+                onClick = { onAction(MainPageAction.NavigateTo(Route.PlusSecurityGuard)) },
+            )
+            TextPreference(
+                icon = ImageIcon(R.drawable.ic_header_others),
+                title = stringResource(R.string.page_plus_share),
+                summary = stringResource(R.string.page_plus_share_tips),
+                onClick = { onAction(MainPageAction.NavigateTo(Route.PlusShareTargets)) },
+            )
+            TextPreference(
+                icon = ImageIcon(R.drawable.ic_header_home),
+                title = stringResource(R.string.page_plus_file),
+                summary = stringResource(R.string.page_plus_file_tips),
+                onClick = { onAction(MainPageAction.NavigateTo(Route.PlusFileTransfer)) },
+            )
+            TextPreference(
                 icon = ImageIcon(R.drawable.ic_header_android_green),
                 title = stringResource(R.string.page_android),
                 onClick = { onAction(MainPageAction.NavigateTo(Route.SystemFramework)) },

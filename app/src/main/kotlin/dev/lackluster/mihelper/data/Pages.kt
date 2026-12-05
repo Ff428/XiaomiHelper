@@ -26,6 +26,11 @@ sealed interface Route : NavKey {
 
     @Serializable data object StatusBarIconPosition : Route
     @Serializable data object RerankShareTargets : Route
+
+    @Serializable data object PlusCorePatch : Route
+    @Serializable data object PlusSecurityGuard : Route
+    @Serializable data object PlusShareTargets : Route
+    @Serializable data object PlusFileTransfer : Route
     @Serializable data object NotifLayoutOpt : Route
     @Serializable data object NotifPinnedApps : Route
 }
