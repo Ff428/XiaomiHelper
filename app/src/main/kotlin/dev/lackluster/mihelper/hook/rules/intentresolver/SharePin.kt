@@ -48,9 +48,20 @@ object SharePin : BaseHooker() {
     @Volatile
     private var adapterRef: WeakReference<Any>? = null
 
+    /** 每个 adapter 实例只排一次；点菜单后置脏强制重排。 */
+    @Volatile
+    private var dirty = true
+    @Volatile
+    private var lastAdapter: WeakReference<Any>? = null
+    @Volatile
+    private var cachedLimit = DEFAULT_LIMIT
+
     override fun onInit() {
         registerDisposeCleanup(
-            Preferences.Plus.SHARE_PIN.observe { updateSelfState(it) }
+            Preferences.Plus.SHARE_PIN.observe {
+                dirty = true
+                updateSelfState(it)
+            }
         )
     }
 
@@ -67,9 +78,16 @@ object SharePin : BaseHooker() {
             val met = cls.getDeclaredMethod("getGroupedCollapsedLimit")
             met.isAccessible = true
             met.hook {
-                runCatching { reorder(thisObject) }
-                val limit = Preferences.Plus.SHARE_COLLAPSE_LIMIT.get().toIntOrNull() ?: DEFAULT_LIMIT
-                result(limit.coerceIn(1, 20))
+                val instance = thisObject
+                if (dirty || lastAdapter?.get() !== instance) {
+                    cachedLimit = runCatching {
+                        Preferences.Plus.SHARE_COLLAPSE_LIMIT.get().toIntOrNull() ?: DEFAULT_LIMIT
+                    }.getOrDefault(DEFAULT_LIMIT).coerceIn(1, 20)
+                    runCatching { reorder(instance) }
+                    lastAdapter = WeakReference(instance)
+                    dirty = false
+                }
+                result(cachedLimit)
             }
         }
     }
@@ -231,22 +249,54 @@ object SharePin : BaseHooker() {
         val collectOn = Preferences.Plus.SHARE_COLLAPSE.get()
         if (!pinOn && !hideOn && !collectOn) return
         val expanded = isGroupTargetExpanded(host)
+        val snap = snapshotOf(prefs)
         for (name in arrayOf("mGroupedTargets", "mCallerTargets", "mServiceTargets", "mSortedList", "mDisplayList")) {
-            reorderField(host, name, prefs, pinOn, hideOn, collectOn, expanded)
+            reorderField(host, name, snap, pinOn, hideOn, collectOn, expanded)
         }
         val inner = fieldOrNull(host, "mDirectShareListener")
         if (inner != null) {
             for (name in arrayOf("mGroupedTargets", "mCallerTargets", "mServiceTargets")) {
-                reorderField(inner, name, prefs, pinOn, hideOn, collectOn, expanded)
+                reorderField(inner, name, snap, pinOn, hideOn, collectOn, expanded)
             }
         }
     }
 
     /** 原地改；列表不可变时替换字段本身。 */
+    private class PinSnapshot(
+        val pin: Set<String>,
+        val hide: Set<String>,
+        val collect: Set<String>,
+        val rank: Map<String, Int>
+    )
+
+    /** 一次 getAll() 拿全量，后续判断走纯内存。 */
+    private fun snapshotOf(prefs: SharedPreferences): PinSnapshot {
+        val pin = HashSet<String>()
+        val hide = HashSet<String>()
+        val collect = HashSet<String>()
+        runCatching {
+            for ((k, v) in prefs.all) {
+                if (v != true) continue
+                when {
+                    k.startsWith(K_HIDDEN) -> hide.add(k.removePrefix(K_HIDDEN))
+                    k.startsWith(K_ALLONLY) -> collect.add(k.removePrefix(K_ALLONLY))
+                    k.startsWith(K_APP) -> pin.add(k)
+                    k.startsWith("keimi:") -> Unit
+                    else -> pin.add(k)
+                }
+            }
+        }
+        val rank = HashMap<String, Int>()
+        (prefs.getString(K_ORDER, "") ?: "").split(",").map { it.trim() }
+            .filter { it.isNotEmpty() }
+            .forEachIndexed { index, key -> rank[key] = index }
+        return PinSnapshot(pin, hide, collect, rank)
+    }
+
     private fun reorderField(
         host: Any,
         name: String,
-        prefs: SharedPreferences,
+        snap: PinSnapshot,
         pinOn: Boolean,
         hideOn: Boolean,
         collectOn: Boolean,
@@ -256,7 +306,7 @@ object SharePin : BaseHooker() {
         @Suppress("UNCHECKED_CAST")
         val origin = runCatching { field.get(host) }.getOrNull() as? List<Any?> ?: return
         if (origin.isEmpty()) return
-        val merged = buildOrdered(origin, prefs, pinOn, hideOn, collectOn, expanded)
+        val merged = buildOrdered(origin, snap, pinOn, hideOn, collectOn, expanded)
         if (merged == origin) return
         val mutated = runCatching {
             @Suppress("UNCHECKED_CAST")
@@ -272,17 +322,13 @@ object SharePin : BaseHooker() {
 
     private fun buildOrdered(
         list: List<Any?>,
-        prefs: SharedPreferences,
+        snap: PinSnapshot,
         pinOn: Boolean,
         hideOn: Boolean,
         collectOn: Boolean,
         expanded: Boolean
     ): List<Any?> {
-        val rank = HashMap<String, Int>()
-        (prefs.getString(K_ORDER, "") ?: "").split(",").map { it.trim() }
-            .filter { it.isNotEmpty() }
-            .forEachIndexed { index, key -> rank[key] = index }
-
+        val rank = snap.rank
         val pinned = ArrayList<Any?>()
         val normal = ArrayList<Any?>()
         val unknown = ArrayList<Any?>()
@@ -294,17 +340,20 @@ object SharePin : BaseHooker() {
                 unknown.add(item)
                 continue
             }
+            val appPkg = app?.substringAfterLast(':')
             if (hideOn) {
-                if ((comp != null && prefs.getBoolean(K_HIDDEN + comp, false)) ||
-                    (app != null && prefs.getBoolean(K_HIDDEN + app, false))
+                if ((comp != null && snap.hide.contains(comp)) ||
+                    (appPkg != null && snap.hide.contains(key)) ||
+                    (appPkg != null && snap.hide.contains(appPkg))
                 ) continue
             }
             if (collectOn && !expanded) {
-                if (app != null && prefs.getBoolean(K_ALLONLY + app, false)) continue
+                if (snap.collect.contains(key) || (appPkg != null && snap.collect.contains(appPkg))) continue
             }
             val isPinned = pinOn && (
-                (comp != null && prefs.getBoolean(comp, false)) ||
-                    (app != null && prefs.getBoolean(app, false))
+                (comp != null && snap.pin.contains(comp)) ||
+                    snap.pin.contains(key) ||
+                    (appPkg != null && snap.pin.contains(appPkg))
                 )
             if (isPinned) pinned.add(item) else normal.add(item)
         }
@@ -323,9 +372,10 @@ object SharePin : BaseHooker() {
     }
 
     private fun refresh() {
+        dirty = true
         val adapter = adapterRef?.get() ?: return
-        runCatching { callOrNull(adapter, "scheduleDeferredUpdate") }
         runCatching { callOrNull(adapter, "notifyDataSetChanged") }
+        runCatching { callOrNull(adapter, "scheduleDeferredUpdate") }
     }
 
     // ---------------- 取状态 ----------------
