@@ -100,14 +100,6 @@ private fun SystemUIPageContent(
             position = ItemPosition.First
         ) {
             TextPreference(
-                title = stringResource(R.string.systemui_statusbar_font),
-                onClick = { onAction(SystemUIAction.NavigateTo(Route.StatusBarFont)) },
-            )
-            TextPreference(
-                title = stringResource(R.string.systemui_statusbar_clock),
-                onClick = { onAction(SystemUIAction.NavigateTo(Route.StatusBarClock)) }
-            )
-            TextPreference(
                 title = stringResource(R.string.systemui_statusbar_icon_tuner),
                 onClick = { onAction(SystemUIAction.NavigateTo(Route.IconTuner)) }
             )
@@ -115,69 +107,10 @@ private fun SystemUIPageContent(
                 title = stringResource(R.string.systemui_statusbar_icon_detail),
                 onClick = { onAction(SystemUIAction.NavigateTo(Route.IconDetail)) }
             )
-            val enableNotifMaxCount = rememberPreferenceState(Preferences.SystemUI.StatusBar.ENABLE_NOTIF_MAX_COUNT)
-            SwitchPreference(
-                title = stringResource(R.string.systemui_statusbar_notif_count),
-                checked = enableNotifMaxCount.value,
-                onCheckedChange = { enableNotifMaxCount.value = it }
-            )
-            AnimatedVisibility(enableNotifMaxCount.value) {
-                SeekBarPreference(
-                    key = Preferences.SystemUI.StatusBar.NOTIF_MAX_COUNT,
-                    title = stringResource(R.string.systemui_statusbar_notif_count_icon),
-                    min = 0,
-                    max = 15
-                )
-            }
-            DropDownPreference(
-                key = Preferences.SystemUI.StatusBar.SINGLE_TAP_GESTURE,
-                title = stringResource(R.string.systemui_statusbar_gesture_single_tap),
-                summary = stringResource(R.string.systemui_statusbar_gesture_single_tap_tips),
-                options = statusBarGestureActionOptions,
-            )
-            DropDownPreference(
-                key = Preferences.SystemUI.StatusBar.DOUBLE_TAP_GESTURE,
-                title = stringResource(R.string.systemui_statusbar_gesture_double_tap),
-                summary = stringResource(R.string.systemui_statusbar_gesture_double_tap_tips),
-                options = statusBarGestureActionOptions,
-            )
-//            SwitchPreference(
-//                key = Preferences.SystemUI.StatusBar.DOUBLE_TAP_TO_SLEEP,
-//                title = stringResource(R.string.systemui_statusbar_tap_to_sleep),
-//            )
-            DropDownPreference(
-                key = Preferences.SystemUI.StatusBar.REGION_SAMPLING,
-                title = stringResource(R.string.systemui_statusbar_region_sampling),
-                summary = stringResource(R.string.systemui_statusbar_region_sampling_tips),
-                options = regionSamplingOptions,
-            )
         }
         itemPreferenceGroup(
             titleRes = R.string.ui_title_systemui_lock_screen,
         ) {
-            SwitchPreference(
-                key = Preferences.SystemUI.LockScreen.HIDE_DISTURB_NOTIF,
-                title = stringResource(R.string.systemui_lock_hide_disturb),
-            )
-            SwitchPreference(
-                key = Preferences.SystemUI.LockScreen.KEEP_NOTIFICATION,
-                title = stringResource(R.string.systemui_lock_keep_notif),
-                summary = stringResource(R.string.systemui_lock_keep_notif_tips),
-            )
-            SwitchPreference(
-                key = Preferences.SystemUI.LockScreen.DOUBLE_TAP_TO_SLEEP,
-                title = stringResource(R.string.systemui_lock_double_tap),
-            )
-            SwitchPreference(
-                key = Preferences.SystemUI.LockScreen.KEEP_START_CONTAINER,
-                title = stringResource(R.string.systemui_lock_keep_clock_container),
-                summary = stringResource(R.string.systemui_lock_keep_clock_container_tips),
-            )
-//            SwitchPreference(
-//                key = Preferences.SystemUI.LockScreen.HIDE_NEXT_ALARM,
-//                title = stringResource(R.string.systemui_lock_hide_next_alarm),
-//                summary = stringResource(R.string.systemui_lock_hide_next_alarm_tips),
-//            )
             SwitchPreference(
                 key = Preferences.SystemUI.LockScreen.HIDE_CARRIER_ONE,
                 title = stringResource(R.string.systemui_lock_hide_carrier_one),
@@ -186,89 +119,10 @@ private fun SystemUIPageContent(
                 key = Preferences.SystemUI.LockScreen.HIDE_CARRIER_TWO,
                 title = stringResource(R.string.systemui_lock_hide_carrier_two),
             )
-            DropDownPreference(
-                key = Preferences.SystemUI.LockScreen.FORCE_COLOR_STATUS_BAR,
-                title = stringResource(R.string.systemui_lock_force_color_scheme_statusbar),
-                options = forceColorSchemeOptions,
-            )
-            SwitchPreference(
-                key = Preferences.SystemUI.Plugin.LOCKSCREEN_AUTO_FLASH_ON,
-                title = stringResource(R.string.systemui_lock_flashlight_on),
-                summary = stringResource(R.string.systemui_lock_flashlight_on_tips),
-            )
-        }
-        itemPreferenceGroup(
-            titleRes = R.string.ui_title_systemui_notification_center,
-        ) {
-            SwitchPreference(
-                key = Preferences.SystemUI.NotifCenter.ALWAYS_ALLOW_FREEFORM,
-                title = stringResource(R.string.systemui_notif_freeform),
-                summary = stringResource(R.string.systemui_notif_freeform_tips),
-            )
-            SwitchPreference(
-                key = Preferences.SystemUI.NotifCenter.DISABLE_NOTIF_WHITELIST,
-                title = stringResource(R.string.systemui_notif_disable_whitelist),
-                summary = stringResource(R.string.systemui_notif_disable_whitelist_tips),
-            )
-            SwitchPreference(
-                key = Preferences.SystemUI.NotifCenter.SUPPRESS_FOLD_NOTIF,
-                title = stringResource(R.string.systemui_notif_suppress_fold),
-                summary = stringResource(R.string.systemui_notif_suppress_fold_tips),
-            )
-            SwitchPreference(
-                key = Preferences.SystemUI.NotifCenter.MIUIX_EXPAND_BUTTON,
-                title = stringResource(R.string.systemui_notif_miuix_expand_btn),
-                summary = stringResource(R.string.systemui_notif_miuix_expand_btn_tips),
-            )
-            val autoExpandNotif = rememberPreferenceState(Preferences.SystemUI.NotifCenter.AUTO_EXPAND_NOTIF)
-            DropDownPreference(
-                title = stringResource(R.string.systemui_notif_expand_notif),
-                summary = stringResource(R.string.systemui_notif_expand_notif_tips),
-                value = autoExpandNotif.value,
-                options = autoExpandNotifOptions,
-                onValueChange = { autoExpandNotif.value = it },
-            )
-            AnimatedVisibility(autoExpandNotif.value == 1) {
-                SwitchPreference(
-                    key = Preferences.SystemUI.NotifCenter.EXPAND_IGNORE_FOCUS,
-                    title = stringResource(R.string.systemui_notif_expand_ignore_focus),
-                    summary = stringResource(R.string.systemui_notif_expand_ignore_focus_tips),
-                )
-            }
-            val isNotifLayoutOptOn = rememberPreferenceState(Preferences.SystemUI.NotifCenter.ENABLE_LAYOUT_RANK_OPT)
-            TextPreference(
-                title = stringResource(R.string.systemui_notif_lr_opt),
-                summary = stringResource(R.string.systemui_notif_lr_opt_tips),
-                value = stringResource(if (isNotifLayoutOptOn.value) R.string.common_on else R.string.common_off),
-                onClick = { onAction(SystemUIAction.NavigateTo(Route.NotifLayoutOpt)) },
-            )
-            TextPreference(
-                title = stringResource(R.string.systemui_notif_media_control_style),
-                summary = stringResource(R.string.systemui_notif_media_control_style_tips),
-                onClick = { onAction(SystemUIAction.NavigateTo(Route.NotifMediaControl)) },
-            )
-        }
-        itemPreferenceGroup(
-            titleRes = R.string.ui_title_systemui_dynamic_island,
-        ) {
-            SwitchPreference(
-                key = Preferences.SystemUI.Plugin.DISABLE_ISLAND_NOTIF_WHITELIST,
-                title = stringResource(R.string.systemui_di_disable_whitelist),
-                summary = stringResource(R.string.systemui_di_disable_whitelist_tips),
-            )
-            SwitchPreference(
-                key = Preferences.SystemUI.Plugin.DISABLE_ISLAND_MEDIA_WHITELIST,
-                title = stringResource(R.string.systemui_di_disable_media_whitelist),
-                summary = stringResource(R.string.systemui_di_disable_media_whitelist_tips),
-            )
-            TextPreference(
-                title = stringResource(R.string.systemui_di_media_control_style),
-                summary = stringResource(R.string.systemui_di_media_control_style_tips),
-                onClick = { onAction(SystemUIAction.NavigateTo(Route.IslandMediaControl)) },
-            )
         }
         itemPreferenceGroup(
             titleRes = R.string.ui_title_systemui_control_center,
+            position = ItemPosition.Last
         ) {
             SwitchPreference(
                 key = Preferences.SystemUI.ControlCenter.HIDE_CARRIER_ONE,
@@ -287,21 +141,6 @@ private fun SystemUIPageContent(
                 key = Preferences.SystemUI.Plugin.CONTROL_CENTER_HIDE_EDIT,
                 title = stringResource(R.string.systemui_control_hide_edit),
             )
-        }
-        itemPreferenceGroup(
-            titleRes = R.string.ui_title_systemui_others,
-            position = ItemPosition.Last
-        ) {
-            val enableMonetOverlay = rememberPreferenceState(Preferences.SystemUI.NotifCenter.ENABLE_MONET_OVERLAY)
-            SwitchPreference(
-                title = stringResource(R.string.systemui_others_monet_overlay),
-                summary = stringResource(R.string.systemui_others_monet_overlay_tips),
-                checked = enableMonetOverlay.value,
-                onCheckedChange = { enableMonetOverlay.value = it },
-            )
-            AnimatedVisibility(enableMonetOverlay.value) {
-                MonetColorPreferenceItem()
-            }
         }
     }
 }
