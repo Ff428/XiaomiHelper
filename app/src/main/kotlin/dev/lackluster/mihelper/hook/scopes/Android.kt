@@ -7,7 +7,6 @@ import dev.lackluster.mihelper.hook.rules.android.DarkModeForAll
 import dev.lackluster.mihelper.hook.rules.android.DisableWakePathChecker
 import dev.lackluster.mihelper.hook.rules.android.FontScale
 import dev.lackluster.mihelper.hook.rules.android.RemoveFreeformRestriction
-import dev.lackluster.mihelper.hook.rules.system.CorePatch
 
 object Android : BaseHooker() {
     override val supportsHotReload: Boolean = true
@@ -20,6 +19,5 @@ object Android : BaseHooker() {
         attach(AllowMoreFreeform)
         attach(FontScale)
         attach(DisableWakePathChecker)
-        attach(CorePatch)
     }
 }
