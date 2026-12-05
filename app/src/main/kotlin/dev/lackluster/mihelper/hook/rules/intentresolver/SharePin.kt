@@ -142,38 +142,40 @@ object SharePin : BaseHooker() {
 
         if (comp != null && pinOn) {
             items.add(if (pinComp) "取消置顶此入口" else "置顶此入口")
-            actions.add { prefs.edit().putBoolean(comp, !pinComp).apply() }
+            actions.add { prefs.edit().putBoolean(comp, !pinComp).apply(); refresh() }
         }
         if (app != null && pinOn) {
             items.add(if (pinApp) "取消置顶整个 App" else "置顶整个 App")
-            actions.add { prefs.edit().putBoolean(app, !pinApp).apply() }
+            actions.add { prefs.edit().putBoolean(app, !pinApp).apply(); refresh() }
         }
         if (comp != null && hideOn) {
             items.add(if (hideComp) "取消隐藏此入口" else "隐藏此入口")
-            actions.add { prefs.edit().putBoolean(K_HIDDEN + comp, !hideComp).apply() }
+            actions.add { prefs.edit().putBoolean(K_HIDDEN + comp, !hideComp).apply(); refresh() }
         }
         if (app != null && hideOn) {
             items.add(if (hideApp) "取消隐藏整个 App" else "隐藏整个 App")
-            actions.add { prefs.edit().putBoolean(K_HIDDEN + app, !hideApp).apply() }
+            actions.add { prefs.edit().putBoolean(K_HIDDEN + app, !hideApp).apply(); refresh() }
         }
         if (app != null && collectOn) {
             items.add(if (collectApp) "取消收纳整个 App" else "收纳整个 App")
-            actions.add { prefs.edit().putBoolean(K_ALLONLY + app, !collectApp).apply() }
+            actions.add { prefs.edit().putBoolean(K_ALLONLY + app, !collectApp).apply(); refresh() }
         }
         if (app != null) {
             items.add("上移一位")
-            actions.add { shiftOrder(prefs, app, -1) }
+            actions.add { shiftOrder(prefs, app, -1); refresh() }
             items.add("下移一位")
-            actions.add { shiftOrder(prefs, app, 1) }
+            actions.add { shiftOrder(prefs, app, 1); refresh() }
         }
         items.add("管理已隐藏 / 已置顶")
-        actions.add { showManager(activity, prefs) }
+        actions.add {
+            // 主菜单正在 dismiss，直接再弹会被 window token 拦掉，等一帧
+            runCatching { activity.window.decorView.post { runCatching { showManager(activity, prefs) } } }
+        }
 
         AlertDialog.Builder(activity)
             .setTitle(labelOf(target) ?: "分享目标")
             .setItems(items.toTypedArray()) { _, which ->
                 runCatching { actions.getOrNull(which)?.invoke() }
-                refresh()
             }
             .setNegativeButton("关闭", null)
             .show()
@@ -188,6 +190,7 @@ object SharePin : BaseHooker() {
         hidden.forEach { lines.add("隐藏中：${readable(it.removePrefix(K_HIDDEN))}") }
         pinned.forEach { lines.add("置顶中：${readable(it.removePrefix(K_APP))}") }
         if (lines.isEmpty()) lines.add("暂无已隐藏或已置顶的条目")
+        if (activity.isFinishing || activity.isDestroyed) return
         AlertDialog.Builder(activity)
             .setTitle("管理已隐藏 / 已置顶")
             .setItems(lines.toTypedArray()) { _, which ->
