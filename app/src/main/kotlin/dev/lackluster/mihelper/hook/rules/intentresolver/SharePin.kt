@@ -12,23 +12,24 @@ import dev.lackluster.mihelper.data.preference.Preferences
 import dev.lackluster.mihelper.hook.base.BaseHooker
 import dev.lackluster.mihelper.hook.utils.RemotePreferences.get
 import dev.lackluster.mihelper.hook.utils.RemotePreferences.observe
+import java.lang.ref.WeakReference
 import java.lang.reflect.Field
 
 /**
  * 系统分享面板：长按菜单（置顶/隐藏/收纳/上移下移）+ 折叠数量 + 排序过滤。
  *
- * 完全对照 HyperF 的 ms2 实现，数据同样存 Activity 的 chooser_pin_settings，
- * 键名与 HyperF 保持一致（可与 HyperF 共用同一份配置）：
- *   keimi:order                         逗号分隔的目标顺序
+ * 数据模型与 HyperF 一致，共用 Activity 的 chooser_pin_settings：
+ *   keimi:order                         逗号分隔顺序
  *   <flattenComponent> = true           置顶此入口
  *   keimi:app:<userId>:<pkg> = true     置顶整个 App
- *   keimi:hidden:<flatten|pkg> = true   隐藏
- *   keimi:allonly:<flatten|pkg> = true  收纳进「查看全部」
+ *   keimi:hidden:<flatten|uid:pkg>      隐藏
+ *   keimi:allonly:<uid:pkg>             收纳进「查看全部」
  *
  * 真机结构（/system_ext/priv-app/MiIntentResolver）：
+ *   GroupTargetAdapter#getGroupedCollapsedLimit()I      ← 每次 onBind 分组前调用，最可靠的排序挂点
  *   GroupTargetAdapter#onBindGroupTargetItem(ViewHolder, int)V
- *   GroupTargetAdapter$IconViewHolder{ TargetInfo mBoundInfo; View itemview; boolean mIsAllButton; }
- *   GroupTargetAdapter#getGroupedCollapsedLimit()I
+ *   GroupTargetAdapter$IconViewHolder{ mBoundInfo; itemview; mIsAllButton; }
+ *   GroupTargetAdapter 字段：mGroupedTargets / mCallerTargets（分组视图的数据源）
  *   ChooserListAdapter#rebuildList(boolean)Z，字段 mCallerTargets/mServiceTargets/mSortedList
  */
 object SharePin : BaseHooker() {
@@ -45,7 +46,7 @@ object SharePin : BaseHooker() {
     private val fieldCache = HashMap<String, Field?>()
 
     @Volatile
-    private var adapterRef: java.lang.ref.WeakReference<Any>? = null
+    private var adapterRef: WeakReference<Any>? = null
 
     override fun onInit() {
         registerDisposeCleanup(
@@ -59,13 +60,14 @@ object SharePin : BaseHooker() {
         hookRebuild()
     }
 
-    // ---------------- 折叠数量 ----------------
+    // ---------------- 折叠数量（同时在这里做排序，onBind 前生效） ----------------
     private fun hookCollapsedLimit() {
         runCatching {
             val cls = Class.forName("com.android.intentresolver.adapter.GroupTargetAdapter", false, classLoader)
             val met = cls.getDeclaredMethod("getGroupedCollapsedLimit")
             met.isAccessible = true
             met.hook {
+                runCatching { reorder(thisObject) }
                 val limit = Preferences.Plus.SHARE_COLLAPSE_LIMIT.get().toIntOrNull() ?: DEFAULT_LIMIT
                 result(limit.coerceIn(1, 20))
             }
@@ -81,7 +83,7 @@ object SharePin : BaseHooker() {
             } ?: return@runCatching
             met.isAccessible = true
             met.hook {
-                adapterRef = runCatching { java.lang.ref.WeakReference(thisObject) }.getOrNull()
+                adapterRef = runCatching { WeakReference(thisObject) }.getOrNull()
                 val value = proceed()
                 runCatching { attachLongPress(args.firstOrNull()) }
                 result(value)
@@ -149,9 +151,8 @@ object SharePin : BaseHooker() {
         items.add("管理已隐藏 / 已置顶")
         actions.add { showManager(activity, prefs) }
 
-        val label = labelOf(target)
         AlertDialog.Builder(activity)
-            .setTitle(label ?: "分享目标")
+            .setTitle(labelOf(target) ?: "分享目标")
             .setItems(items.toTypedArray()) { _, which ->
                 runCatching { actions.getOrNull(which)?.invoke() }
                 refresh()
@@ -160,7 +161,6 @@ object SharePin : BaseHooker() {
             .show()
     }
 
-    /** 管理面板：直接取消所有隐藏/置顶。 */
     private fun showManager(activity: Activity, prefs: SharedPreferences) {
         val hidden = prefs.all.keys.filter { it.startsWith(K_HIDDEN) && prefs.getBoolean(it, false) }
         val pinned = prefs.all.keys.filter {
@@ -179,6 +179,7 @@ object SharePin : BaseHooker() {
                     else editor.remove(pinned[which - hidden.size])
                     editor.apply()
                 }
+                refresh()
             }
             .setNegativeButton("关闭", null)
             .show()
@@ -186,7 +187,6 @@ object SharePin : BaseHooker() {
 
     private fun readable(key: String): String = key.substringAfterLast(':')
 
-    /** 上移/下移：调整 keimi:order 里的位置。 */
     private fun shiftOrder(prefs: SharedPreferences, key: String, delta: Int) {
         val current = prefs.getString(K_ORDER, "") ?: ""
         val list = ArrayList<String>()
@@ -231,22 +231,53 @@ object SharePin : BaseHooker() {
         val collectOn = Preferences.Plus.SHARE_COLLAPSE.get()
         if (!pinOn && !hideOn && !collectOn) return
         val expanded = isGroupTargetExpanded(host)
-        for (name in arrayOf("mCallerTargets", "mServiceTargets", "mSortedList", "mDisplayList")) {
-            @Suppress("UNCHECKED_CAST")
-            val list = fieldOrNull(host, name) as? MutableList<Any?> ?: continue
-            applyOrder(list, prefs, pinOn, hideOn, collectOn, expanded)
+        for (name in arrayOf("mGroupedTargets", "mCallerTargets", "mServiceTargets", "mSortedList", "mDisplayList")) {
+            reorderField(host, name, prefs, pinOn, hideOn, collectOn, expanded)
+        }
+        val inner = fieldOrNull(host, "mDirectShareListener")
+        if (inner != null) {
+            for (name in arrayOf("mGroupedTargets", "mCallerTargets", "mServiceTargets")) {
+                reorderField(inner, name, prefs, pinOn, hideOn, collectOn, expanded)
+            }
         }
     }
 
-    private fun applyOrder(
-        list: MutableList<Any?>,
+    /** 原地改；列表不可变时替换字段本身。 */
+    private fun reorderField(
+        host: Any,
+        name: String,
         prefs: SharedPreferences,
         pinOn: Boolean,
         hideOn: Boolean,
         collectOn: Boolean,
         expanded: Boolean
     ) {
-        if (list.isEmpty()) return
+        val field = findField(host, name) ?: return
+        @Suppress("UNCHECKED_CAST")
+        val origin = runCatching { field.get(host) }.getOrNull() as? List<Any?> ?: return
+        if (origin.isEmpty()) return
+        val merged = buildOrdered(origin, prefs, pinOn, hideOn, collectOn, expanded)
+        if (merged == origin) return
+        val mutated = runCatching {
+            @Suppress("UNCHECKED_CAST")
+            val mutable = origin as MutableList<Any?>
+            mutable.clear()
+            mutable.addAll(merged)
+            true
+        }.getOrDefault(false)
+        if (!mutated) {
+            runCatching { field.set(host, ArrayList(merged)) }
+        }
+    }
+
+    private fun buildOrdered(
+        list: List<Any?>,
+        prefs: SharedPreferences,
+        pinOn: Boolean,
+        hideOn: Boolean,
+        collectOn: Boolean,
+        expanded: Boolean
+    ): List<Any?> {
         val rank = HashMap<String, Int>()
         (prefs.getString(K_ORDER, "") ?: "").split(",").map { it.trim() }
             .filter { it.isNotEmpty() }
@@ -288,11 +319,13 @@ object SharePin : BaseHooker() {
         merged.addAll(pinned)
         merged.addAll(normal)
         merged.addAll(unknown)
-        if (merged == list) return
-        runCatching {
-            list.clear()
-            list.addAll(merged)
-        }
+        return merged
+    }
+
+    private fun refresh() {
+        val adapter = adapterRef?.get() ?: return
+        runCatching { callOrNull(adapter, "scheduleDeferredUpdate") }
+        runCatching { callOrNull(adapter, "notifyDataSetChanged") }
     }
 
     // ---------------- 取状态 ----------------
@@ -308,13 +341,7 @@ object SharePin : BaseHooker() {
         return fieldOrNull(stub, "mGroupTargetExpanded") == true
     }
 
-    /** 点击菜单后让适配器重新绑定，立即看到顺序/隐藏变化。 */
-    private fun refresh() {
-        val adapter = adapterRef?.get() ?: return
-        runCatching { callOrNull(adapter, "scheduleDeferredUpdate") }
-    }
-
-    /** 只读 SharedPreferences 用，任何 Context 都行；ChooserListAdapter 自带 mContext。 */
+    /** 只读 SharedPreferences 用，任何 Context 都行；ChooserListAdapter / GroupTargetAdapter 都带 mContext。 */
     private fun contextOf(host: Any): Context? {
         (fieldOrNull(host, "mContext") as? Context)?.let { return it }
         (fieldOrNull(host, "mChooserActivity") as? Context)?.let { return it }
@@ -327,9 +354,9 @@ object SharePin : BaseHooker() {
     }
 
     // ---------------- 反射工具 ----------------
-    private fun fieldOrNull(host: Any, name: String): Any? {
+    private fun findField(host: Any, name: String): Field? {
         val key = host.javaClass.name + "#" + name
-        val cached = fieldCache.getOrPut(key) {
+        return fieldCache.getOrPut(key) {
             var cls: Class<*>? = host.javaClass
             while (cls != null) {
                 val found = runCatching { cls!!.getDeclaredField(name).also { it.isAccessible = true } }.getOrNull()
@@ -338,8 +365,10 @@ object SharePin : BaseHooker() {
             }
             null
         }
-        return runCatching { cached?.get(host) }.getOrNull()
     }
+
+    private fun fieldOrNull(host: Any, name: String): Any? =
+        runCatching { findField(host, name)?.get(host) }.getOrNull()
 
     private fun callOrNull(host: Any, name: String): Any? {
         var cls: Class<*>? = host.javaClass
