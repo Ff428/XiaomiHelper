@@ -17,3 +17,5 @@ local.properties
 /.kotlin
 /compiled-classes.txt
 /source-classes.txt
+plus.jks
+keystore.jks

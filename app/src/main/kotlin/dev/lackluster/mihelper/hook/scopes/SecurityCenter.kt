@@ -6,7 +6,9 @@ import dev.lackluster.mihelper.hook.rules.securitycenter.ChainStart
 import dev.lackluster.mihelper.hook.rules.securitycenter.ClipboardToast
 import dev.lackluster.mihelper.hook.rules.securitycenter.DisableRiskAppNotification
 import dev.lackluster.mihelper.hook.rules.securitycenter.HideHomeElement
+import dev.lackluster.mihelper.hook.rules.securitycenter.AdbInstallVerifySkip
 import dev.lackluster.mihelper.hook.rules.securitycenter.HideRedDot
+import dev.lackluster.mihelper.hook.rules.securitycenter.InstallIntercept
 import dev.lackluster.mihelper.hook.rules.securitycenter.LockScore
 import dev.lackluster.mihelper.hook.rules.securitycenter.RemoveBubbleSettingsRestriction
 import dev.lackluster.mihelper.hook.rules.securitycenter.RemoveReport
@@ -37,5 +39,7 @@ object SecurityCenter : BaseHooker() {
         attach(SkipSplash)
         attach(HideRedDot)
         attach(HideHomeElement)
+        attach(InstallIntercept)
+        attach(AdbInstallVerifySkip)
     }
 }

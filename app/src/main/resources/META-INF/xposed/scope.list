@@ -1,5 +1,6 @@
-system
 com.android.browser
+com.android.documentsui
+com.android.fileexplorer
 com.android.incallui
 com.android.intentresolver
 com.android.mms
@@ -16,6 +17,7 @@ com.milink.service
 com.miui.contentextension
 com.miui.guardprovider
 com.miui.home
+com.miui.mishare.connectivity
 com.miui.packageinstaller
 com.miui.personalassistant
 com.miui.player
@@ -29,3 +31,4 @@ com.xiaomi.mirror
 com.xiaomi.misettings
 com.xiaomi.trustservice
 miui.systemui.plugin
+system

@@ -9,6 +9,7 @@ import dev.lackluster.mihelper.hook.base.HookSession
 import dev.lackluster.mihelper.hook.scopes.AIEngine
 import dev.lackluster.mihelper.hook.scopes.Android
 import dev.lackluster.mihelper.hook.scopes.Browser
+import dev.lackluster.mihelper.hook.scopes.DocumentsUI
 import dev.lackluster.mihelper.hook.scopes.Download
 import dev.lackluster.mihelper.hook.scopes.DownloadUI
 import dev.lackluster.mihelper.hook.scopes.FindDevice
@@ -147,6 +148,8 @@ class HookEntry : XposedModule() {
     private fun getHookerByPackageName(pkg: String): BaseHooker? = when(pkg) {
         Scope.AI_ENGINE -> AIEngine
         Scope.BROWSER -> Browser
+        Scope.DOCUMENTS_UI -> DocumentsUI
+        Scope.FILE_EXPLORER -> DocumentsUI
         Scope.DOWNLOAD -> Download
         Scope.DOWNLOAD_UI -> DownloadUI
         Scope.FIND_DEVICE -> FindDevice
