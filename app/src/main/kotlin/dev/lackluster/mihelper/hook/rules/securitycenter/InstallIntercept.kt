@@ -64,7 +64,7 @@ object InstallIntercept : BaseHooker() {
                             met.hook { result(false) }
                         }
                         1 -> if (met.parameterTypes[0] == Boolean::class.javaPrimitiveType) {
-                            met.hook { result(proceed(true)) }
+                            met.hook { result(proceed(arrayOf<Any?>(true))) }
                         }
                     }
                 }
@@ -82,7 +82,7 @@ object InstallIntercept : BaseHooker() {
                         met.parameterTypes.isEmpty() && met.returnType == Boolean::class.javaPrimitiveType ->
                             met.hook { result(true) }
                         met.parameterTypes.size == 1 && met.parameterTypes[0] == Boolean::class.javaPrimitiveType ->
-                            met.hook { result(proceed(true)) }
+                            met.hook { result(proceed(arrayOf<Any?>(true))) }
                     }
                 }
             }
@@ -96,7 +96,7 @@ object InstallIntercept : BaseHooker() {
             }.forEach { m ->
                 m.getMethodInstance(classLoader)?.let { met ->
                     if (met.parameterTypes.size == 1 && met.parameterTypes[0] == Boolean::class.javaPrimitiveType) {
-                        met.hook { result(proceed(true)) }
+                        met.hook { result(proceed(arrayOf<Any?>(true))) }
                     }
                 }
             }

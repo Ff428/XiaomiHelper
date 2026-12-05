@@ -4,6 +4,7 @@ import com.highcapable.kavaref.extension.toClassOrNull
 import com.highcapable.kavaref.KavaRef.Companion.resolve
 import dev.lackluster.mihelper.data.preference.Preferences
 import dev.lackluster.mihelper.hook.base.BaseHooker
+import dev.lackluster.mihelper.hook.utils.RemotePreferences.get
 import dev.lackluster.mihelper.hook.utils.RemotePreferences.observe
 
 /**
@@ -39,15 +40,20 @@ object CorePatch : BaseHooker() {
                 ?.hook { result(null) }
         }
 
-        // SigningDetails 能力判断
+        // SigningDetails 能力判断（两个已知重载）
         runCatching {
-            "android.content.pm.SigningDetails".toClassOrNull()?.resolve()?.let { r ->
-                r.methods {
+            val sd = "android.content.pm.SigningDetails".toClassOrNull() ?: return@runCatching
+            runCatching {
+                sd.resolve().firstMethodOrNull {
                     name = "checkCapability"
-                    returnType = Boolean::class.javaPrimitiveType
-                }.forEach { m ->
-                    runCatching { m.hook { result(true) } }
-                }
+                    parameters("android.content.pm.SigningDetails", Int::class)
+                }?.hook { result(true) }
+            }
+            runCatching {
+                sd.resolve().firstMethodOrNull {
+                    name = "checkCapability"
+                    parameters(String::class, Int::class)
+                }?.hook { result(true) }
             }
         }
 
