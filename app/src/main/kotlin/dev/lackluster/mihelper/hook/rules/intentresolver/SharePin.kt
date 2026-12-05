@@ -208,16 +208,18 @@ object SharePin : BaseHooker() {
     }
 
     private fun identityKey(item: Any?): String? {
-        if (item == null) return null
-        (callOrNull(item, "getResolvedComponentName") as? ComponentName)?.let {
+        val host = item ?: return null
+        (callOrNull(host, "getResolvedComponentName") as? ComponentName)?.let {
             return it.flattenToString()
         }
-        val info = callOrNull(item, "getResolveInfo") as? android.content.pm.ResolveInfo
+        val info = callOrNull(host, "getResolveInfo") as? android.content.pm.ResolveInfo
         return info?.activityInfo?.packageName
     }
 
-    private fun labelOf(item: Any?): CharSequence? =
-        callOrNull(item, "getDisplayLabel") as? CharSequence
+    private fun labelOf(item: Any?): CharSequence? {
+        val host = item ?: return null
+        return callOrNull(host, "getDisplayLabel") as? CharSequence
+    }
 
     private fun findActivity(context: Context?): Activity? {
         var current = context
