@@ -24,6 +24,7 @@ object FilePickerEnhance : BaseHooker() {
     override val supportsHotReload: Boolean = true
     override val supportsRuntimeToggle: Boolean = true
 
+    private const val EXTRA_INITIAL_URI = "android.provider.extra.INITIAL_URI"
     private const val KEY_CALLER = "eta_dsu_caller_pkg"
     private const val KEY_FLAGS = "eta_dsu_grant_flags"
     private const val INITIAL_URI = "content://com.android.externalstorage.documents/root/primary"
@@ -54,8 +55,8 @@ object FilePickerEnhance : BaseHooker() {
             met.isAccessible = true
             met.hook {
                 (args.lastOrNull() as? Intent)?.let { intent ->
-                    if (!intent.hasExtra(Intent.EXTRA_INITIAL_URI)) {
-                        intent.putExtra(Intent.EXTRA_INITIAL_URI, Uri.parse(INITIAL_URI))
+                    if (!intent.hasExtra(EXTRA_INITIAL_URI)) {
+                        intent.putExtra(EXTRA_INITIAL_URI, Uri.parse(INITIAL_URI))
                     }
                 }
                 result(proceed())

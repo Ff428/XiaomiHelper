@@ -77,7 +77,7 @@ object InstallIntercept : BaseHooker() {
                 setter.hook {
                     val argsList = args.toMutableList()
                     if (argsList.isNotEmpty()) argsList[0] = true
-                    result(proceed(*argsList.toTypedArray()))
+                    result(proceed(argsList.toTypedArray()))
                 }
             }
         }
