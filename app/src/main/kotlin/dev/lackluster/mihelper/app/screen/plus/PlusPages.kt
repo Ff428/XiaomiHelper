@@ -4,7 +4,9 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.res.stringResource
 import dev.lackluster.hyperx.ui.layout.HyperXPage
 import dev.lackluster.hyperx.ui.preference.ItemPosition
+import dev.lackluster.hyperx.ui.preference.EditTextPreference
 import dev.lackluster.hyperx.ui.preference.SwitchPreference
+import dev.lackluster.hyperx.ui.preference.core.ValuePosition
 import dev.lackluster.hyperx.ui.preference.itemPreferenceGroup
 import dev.lackluster.mihelper.R
 import dev.lackluster.mihelper.data.preference.Preferences
@@ -60,6 +62,13 @@ fun PlusShareTargetsPage() {
             SwitchPreference(key = Preferences.Plus.SHARE_PIN, title = stringResource(R.string.plus_share_pin))
             SwitchPreference(key = Preferences.Plus.SHARE_HIDE, title = stringResource(R.string.plus_share_hide))
             SwitchPreference(key = Preferences.Plus.SHARE_COLLAPSE, title = stringResource(R.string.plus_share_collapse))
+            EditTextPreference(
+                key = Preferences.Plus.SHARE_COLLAPSE_LIMIT,
+                title = stringResource(R.string.plus_share_collapse_limit),
+                dialogMessage = stringResource(R.string.plus_share_collapse_limit_tips),
+                isValueValid = { it.toIntOrNull()?.let { v -> v in 1..20 } == true },
+                valuePosition = ValuePosition.Summary
+            )
         }
     }
 }

@@ -807,6 +807,8 @@
     <string name="plus_share_pin">允许置顶分享目标</string>
     <string name="plus_share_hide">允许隐藏分享目标</string>
     <string name="plus_share_collapse">收纳整个 App</string>
+    <string name="plus_share_collapse_limit">折叠显示数量</string>
+    <string name="plus_share_collapse_limit_tips">分享面板默认展开的 App 个数，1-20</string>
     <string name="plus_file_picker">文件选择器增强</string>
     <string name="plus_mishare_mt">互传转 MT 管理器</string>
 </resources>

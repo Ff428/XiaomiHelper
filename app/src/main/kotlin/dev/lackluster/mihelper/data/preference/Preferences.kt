@@ -85,6 +85,7 @@ object Preferences {
         val SHARE_PIN = PreferenceKey("plus_share_pin", true)
         val SHARE_HIDE = PreferenceKey("plus_share_hide", true)
         val SHARE_COLLAPSE = PreferenceKey("plus_share_collapse", false)
+        val SHARE_COLLAPSE_LIMIT = PreferenceKey("plus_share_collapse_limit", "6")
         // 文件管理
         val FILE_PICKER = PreferenceKey("plus_file_picker", true)
         val MISHARE_MT = PreferenceKey("plus_mishare_mt", true)

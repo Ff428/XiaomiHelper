@@ -953,6 +953,8 @@
     <string name="plus_share_pin">Allow pinning targets</string>
     <string name="plus_share_hide">Allow hiding targets</string>
     <string name="plus_share_collapse">Collapse whole app</string>
+    <string name="plus_share_collapse_limit">Collapse limit</string>
+    <string name="plus_share_collapse_limit_tips">How many apps the share sheet shows before "See all"</string>
     <string name="plus_file_picker">File picker enhancement</string>
     <string name="plus_mishare_mt">Send MiShare to MT Manager</string>
 </resources>

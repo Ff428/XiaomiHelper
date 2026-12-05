@@ -40,9 +40,12 @@ object SharePin : BaseHooker() {
     private const val K_APP = "keimi:app:"
     private const val K_HIDDEN = "keimi:hidden:"
     private const val K_ALLONLY = "keimi:allonly:"
-    private const val COLLAPSE_ALL = 9999
+    private const val DEFAULT_LIMIT = 6
 
     private val fieldCache = HashMap<String, Field?>()
+
+    @Volatile
+    private var adapterRef: java.lang.ref.WeakReference<Any>? = null
 
     override fun onInit() {
         registerDisposeCleanup(
@@ -63,7 +66,8 @@ object SharePin : BaseHooker() {
             val met = cls.getDeclaredMethod("getGroupedCollapsedLimit")
             met.isAccessible = true
             met.hook {
-                if (Preferences.Plus.SHARE_COLLAPSE.get()) result(COLLAPSE_ALL) else result(proceed())
+                val limit = Preferences.Plus.SHARE_COLLAPSE_LIMIT.get().toIntOrNull() ?: DEFAULT_LIMIT
+                result(limit.coerceIn(1, 20))
             }
         }
     }
@@ -77,6 +81,7 @@ object SharePin : BaseHooker() {
             } ?: return@runCatching
             met.isAccessible = true
             met.hook {
+                adapterRef = runCatching { java.lang.ref.WeakReference(thisObject) }.getOrNull()
                 val value = proceed()
                 runCatching { attachLongPress(args.firstOrNull()) }
                 result(value)
@@ -149,6 +154,7 @@ object SharePin : BaseHooker() {
             .setTitle(label ?: "分享目标")
             .setItems(items.toTypedArray()) { _, which ->
                 runCatching { actions.getOrNull(which)?.invoke() }
+                refresh()
             }
             .setNegativeButton("关闭", null)
             .show()
@@ -218,8 +224,8 @@ object SharePin : BaseHooker() {
 
     private fun reorder(host: Any?) {
         if (host == null) return
-        val activity = findActivityFromHost(host) ?: return
-        val prefs = activity.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
+        val ctx = contextOf(host) ?: return
+        val prefs = ctx.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
         val pinOn = Preferences.Plus.SHARE_PIN.get()
         val hideOn = Preferences.Plus.SHARE_HIDE.get()
         val collectOn = Preferences.Plus.SHARE_COLLAPSE.get()
@@ -291,19 +297,32 @@ object SharePin : BaseHooker() {
 
     // ---------------- 取状态 ----------------
     private fun isGroupTargetExpanded(host: Any): Boolean {
-        val direct = fieldOrNull(host, "mChooserActivity") as? Activity
-        val inner = fieldOrNull(host, "mDirectShareListener")
-        val nested = if (inner != null) fieldOrNull(inner, "mChooserActivity") as? Activity else null
-        val activity = direct ?: nested ?: return false
+        val activity = (fieldOrNull(host, "mChooserActivity") as? Activity)
+            ?: (contextOf(host) as? Activity)
+            ?: run {
+                val inner = fieldOrNull(host, "mDirectShareListener")
+                if (inner == null) null else fieldOrNull(inner, "mChooserActivity") as? Activity
+            }
+            ?: return false
         val stub = fieldOrNull(activity, "mChooserActivityStub") ?: return false
         return fieldOrNull(stub, "mGroupTargetExpanded") == true
     }
 
-    private fun findActivityFromHost(host: Any): Activity? {
-        (fieldOrNull(host, "mChooserActivity") as? Activity)?.let { return it }
-        (fieldOrNull(host, "mContext") as? Context)?.let { ctx -> findActivity(ctx)?.let { return it } }
+    /** 点击菜单后让适配器重新绑定，立即看到顺序/隐藏变化。 */
+    private fun refresh() {
+        val adapter = adapterRef?.get() ?: return
+        runCatching { callOrNull(adapter, "scheduleDeferredUpdate") }
+    }
+
+    /** 只读 SharedPreferences 用，任何 Context 都行；ChooserListAdapter 自带 mContext。 */
+    private fun contextOf(host: Any): Context? {
+        (fieldOrNull(host, "mContext") as? Context)?.let { return it }
+        (fieldOrNull(host, "mChooserActivity") as? Context)?.let { return it }
         val inner = fieldOrNull(host, "mDirectShareListener")
-        if (inner != null) (fieldOrNull(inner, "mChooserActivity") as? Activity)?.let { return it }
+        if (inner != null) {
+            (fieldOrNull(inner, "mContext") as? Context)?.let { return it }
+            (fieldOrNull(inner, "mChooserActivity") as? Context)?.let { return it }
+        }
         return null
     }
 
