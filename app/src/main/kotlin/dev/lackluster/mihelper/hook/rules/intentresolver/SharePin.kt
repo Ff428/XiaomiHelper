@@ -74,8 +74,60 @@ object SharePin : BaseHooker() {
         hookCollapsedLimit()
         hookLongPress()
         hookOnBindView()
+        hookGetView()
         hookRebuild()
     }
+
+    /** ResolverListAdapter#getView(int, View, ViewGroup) —— GridView 渲染必经之路。 */
+    private fun hookGetView() {
+        var cls: Class<*>? = runCatching {
+            Class.forName("com.android.intentresolver.ChooserListAdapter", false, classLoader)
+        }.getOrNull()
+        while (cls != null) {
+            val met = runCatching {
+                cls!!.getDeclaredMethod(
+                    "getView",
+                    Int::class.javaPrimitiveType,
+                    View::class.java,
+                    android.view.ViewGroup::class.java
+                ).also { it.isAccessible = true }
+            }.getOrNull()
+            if (met != null) {
+                log("hookGetView on " + cls!!.name)
+                runCatching {
+                    met.hook {
+                        val view = proceed() as? View
+                        val position = args.getOrNull(0) as? Int
+                        if (view != null && position != null) {
+                            runCatching {
+                                val target = itemAt(thisObject, position)
+                                if (target != null) {
+                                    bindLongPress(view, target)
+                                    log("getView bind pos=" + position + " view=" + view.javaClass.simpleName)
+                                }
+                            }
+                        }
+                        result(view)
+                    }
+                }
+                return
+            }
+            cls = cls!!.superclass
+        }
+        log("hookGetView not found")
+    }
+
+    private fun itemAt(adapter: Any, position: Int): Any? = runCatching {
+        var cls: Class<*>? = adapter.javaClass
+        while (cls != null) {
+            val met = runCatching {
+                cls!!.getMethod("getItem", Int::class.javaPrimitiveType).also { it.isAccessible = true }
+            }.getOrNull()
+            if (met != null) return@runCatching met.invoke(adapter, position)
+            cls = cls!!.superclass
+        }
+        null
+    }.getOrNull()
 
     /** ChooserListAdapter#onBindView(View, TargetInfo, int) —— GridView 列表项绑定入口。 */
     private fun hookOnBindView() {
