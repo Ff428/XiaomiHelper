@@ -19,14 +19,14 @@ fun PlusCorePatchPage() {
             position = ItemPosition.First
         ) {
             SwitchPreference(key = Preferences.Plus.BYPASS_VERIFICATION, title = stringResource(R.string.plus_bypass_verification))
-            SwitchPreference(key = Preferences.Plus.BYPASS_DIGEST, title = stringResource(R.string.plus_bypass_digest))
             SwitchPreference(key = Preferences.Plus.BYPASS_EXACT_SIG_MATCH, title = stringResource(R.string.plus_bypass_exact_sig_match))
-            SwitchPreference(key = Preferences.Plus.BYPASS_SHARED_USER, title = stringResource(R.string.plus_bypass_shared_user))
+            SwitchPreference(key = Preferences.Plus.ALLOW_DOWNGRADE, title = stringResource(R.string.plus_allow_downgrade))
             SwitchPreference(key = Preferences.Plus.BYPASS_MIN_SDK, title = stringResource(R.string.plus_bypass_min_sdk))
+            SwitchPreference(key = Preferences.Plus.BYPASS_DIGEST, title = stringResource(R.string.plus_bypass_digest))
+            SwitchPreference(key = Preferences.Plus.BYPASS_SHARED_USER, title = stringResource(R.string.plus_bypass_shared_user))
             SwitchPreference(key = Preferences.Plus.BYPASS_ARSC_ALIGN, title = stringResource(R.string.plus_bypass_arsc_align))
             SwitchPreference(key = Preferences.Plus.BYPASS_BLOCK, title = stringResource(R.string.plus_bypass_block))
             SwitchPreference(key = Preferences.Plus.BYPASS_ISOLATION, title = stringResource(R.string.plus_bypass_isolation))
-            SwitchPreference(key = Preferences.Plus.ALLOW_DOWNGRADE, title = stringResource(R.string.plus_allow_downgrade))
             SwitchPreference(key = Preferences.Plus.USE_PREVIOUS_SIGNATURES, title = stringResource(R.string.plus_use_previous_signatures))
             SwitchPreference(key = Preferences.Plus.HIDDEN_API_SYSTEM_APPS, title = stringResource(R.string.plus_hidden_api_system_apps))
         }

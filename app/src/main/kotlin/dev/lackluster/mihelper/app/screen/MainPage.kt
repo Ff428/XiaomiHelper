@@ -3,9 +3,6 @@ package dev.lackluster.mihelper.app.screen
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.collectAsState
-import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
@@ -18,8 +15,6 @@ import androidx.compose.ui.unit.dp
 import dev.lackluster.hyperx.navigation.HyperXRoute
 import dev.lackluster.hyperx.navigation.LocalNavigator
 import dev.lackluster.hyperx.ui.component.ImageIcon
-import dev.lackluster.hyperx.ui.dialog.AlertDialog
-import dev.lackluster.hyperx.ui.dialog.AlertDialogMode
 import dev.lackluster.hyperx.ui.layout.HyperXPage
 import dev.lackluster.hyperx.ui.preference.ItemPosition
 import dev.lackluster.hyperx.ui.preference.TextPreference
@@ -62,38 +57,6 @@ fun MainPage(
     val navigator = LocalNavigator.current
     val scope = rememberCoroutineScope()
 
-    val envState by appEnvVm.envState.collectAsState()
-
-    val showDisabledDialog = remember { mutableStateOf(false) }
-    val showInactiveDialog = remember { mutableStateOf(false) }
-    val showRootDialog = remember { mutableStateOf(false) }
-    val showSystemVersionDialog = remember { mutableStateOf(false) }
-
-    LaunchedEffect(envState) {
-        if (envState.canWork) {
-            showDisabledDialog.value = false
-            showInactiveDialog.value = false
-            showRootDialog.value = false
-            showSystemVersionDialog.value = !envState.isSystemVersionRequirementSatisfied
-        } else if (envState.isModuleActivated) {
-            showInactiveDialog.value = false
-            showSystemVersionDialog.value = false
-            if (!envState.isModuleEnabled) {
-                showDisabledDialog.value = true
-                showRootDialog.value = false
-            } else if (!envState.isRootRequirementSatisfied) {
-                showRootDialog.value = true
-                showDisabledDialog.value = false
-            }
-        } else {
-            delay(500.milliseconds)
-            showInactiveDialog.value = true
-            showDisabledDialog.value = false
-            showRootDialog.value = false
-            showSystemVersionDialog.value = false
-        }
-    }
-
     val onAction: (MainPageAction) -> Unit = { action ->
         when (action) {
             is MainPageAction.NavigateTo -> {
@@ -116,68 +79,12 @@ fun MainPage(
                     }
                 }
             }
-            is MainPageAction.RefreshEnvironment -> {
-                appEnvVm.refreshEnvState()
-            }
-            is MainPageAction.IgnoreSystemVersionWarning -> {
-                appEnvVm.ignoreSystemVersionWarning()
-            }
+            else -> Unit
         }
     }
 
     MainPageContent(
         onAction = onAction
-    )
-
-    AlertDialog(
-        visible = showDisabledDialog.value,
-        onDismissRequest = { showDisabledDialog.value = false},
-        title = stringResource(R.string.dialog_warning),
-        message = stringResource(R.string.main_module_disabled_tips),
-        cancelable = false,
-        mode = AlertDialogMode.NegativeAndPositive,
-        negativeText = stringResource(R.string.button_ignore),
-        positiveText = stringResource(R.string.button_enable)
-    ) {
-        showDisabledDialog.value = false
-        onAction(MainPageAction.NavigateTo(Route.ModuleSettings))
-    }
-    AlertDialog(
-        visible = showInactiveDialog.value,
-        onDismissRequest = { showInactiveDialog.value = false },
-        title = stringResource(R.string.dialog_error),
-        message = stringResource(R.string.main_module_inactive_tips),
-        cancelable = false,
-        mode = AlertDialogMode.NegativeAndPositive,
-        negativeText = stringResource(R.string.button_ignore),
-        positiveText = stringResource(R.string.main_module_inactive_dialog_lsposed)
-    ) {
-        onAction(MainPageAction.OpenLSPosed)
-    }
-    AlertDialog(
-        visible = showRootDialog.value,
-        onDismissRequest = { showRootDialog.value = false },
-        title = stringResource(R.string.dialog_warning),
-        message = stringResource(R.string.main_app_root_tips),
-        cancelable = false,
-        mode = AlertDialogMode.NegativeAndPositive,
-        negativeText = stringResource(R.string.button_ignore),
-        positiveText = stringResource(R.string.button_enable)
-    ) {
-        onAction(MainPageAction.RefreshEnvironment)
-    }
-    AlertDialog(
-        visible = showSystemVersionDialog.value,
-        onDismissRequest = { showSystemVersionDialog.value = false },
-        title = stringResource(R.string.dialog_warning),
-        message = stringResource(R.string.main_system_version_tips),
-        mode = AlertDialogMode.NegativeAndPositive,
-        negativeText = stringResource(R.string.button_do_not_remind),
-        positiveText = stringResource(R.string.button_ignore),
-        onNegativeButton = {
-            showSystemVersionDialog.value = false
-            onAction(MainPageAction.IgnoreSystemVersionWarning)
-        }
     )
 }
 
