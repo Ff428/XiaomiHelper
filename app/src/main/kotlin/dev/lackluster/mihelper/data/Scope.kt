@@ -19,6 +19,7 @@ object Scope {
     const val MI_SETTINGS = "com.xiaomi.misettings"
     const val MI_SHARE = "com.miui.mishare"
     const val MISHARE_CONNECTIVITY = "com.miui.mishare.connectivity"
+    const val PHOTO_PICKER = "com.android.photopicker"
     const val GOOGLE_DOCUMENTS_UI = "com.google.android.documentsui"
     const val SECURITY_ADD = "com.miui.securityadd"
     const val AOSP_PACKAGE_INSTALLER = "com.android.packageinstaller"
