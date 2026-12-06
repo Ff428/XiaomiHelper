@@ -146,7 +146,11 @@ class HookEntry : XposedModule() {
         }
     }
 
-    private fun getHookerByPackageName(pkg: String): BaseHooker? = when(pkg) {
+    /**
+     * 子进程名形如 com.android.intentresolver:resolver / :chooser，
+     * scope 只写了包名，这里按冒号前的包名匹配，否则子进程一个都不会 attach。
+     */
+    private fun getHookerByPackageName(pkg: String): BaseHooker? = when(pkg.substringBefore(':')) {
         Scope.AI_ENGINE -> AIEngine
         Scope.BROWSER -> Browser
         Scope.DOCUMENTS_UI -> DocumentsUI
