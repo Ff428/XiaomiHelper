@@ -43,6 +43,9 @@ object TelegramMediaHider {
             DIRS.forEach { dir -> cmds += "rm -f '$dir/.nomedia'" }
         }
         cmds += SCAN
+        // 相册有自己的索引缓存，不会实时跟随 MediaStore；切开关后直接重启它，
+        // 用户下次打开相册就是最新状态（MIUI 相册冷启动会重新同步）。
+        cmds += "am force-stop com.miui.gallery"
 
         val script = cmds.joinToString(" >/dev/null 2>&1; ") + " >/dev/null 2>&1"
         val result = runCatching {
