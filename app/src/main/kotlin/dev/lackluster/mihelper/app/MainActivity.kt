@@ -14,6 +14,11 @@ import dev.lackluster.mihelper.app.screen.settings.ModuleSettingsPage
 import dev.lackluster.mihelper.app.state.GlobalUIViewModel
 import dev.lackluster.hyperx.ui.preference.core.LocalPreferenceActions
 import dev.lackluster.mihelper.app.provider.AppPreferenceActions
+import kotlinx.coroutines.withContext
+import kotlinx.coroutines.Dispatchers
+import dev.lackluster.mihelper.data.preference.Preferences
+import dev.lackluster.mihelper.app.utils.TelegramMediaHider
+import androidx.compose.runtime.LaunchedEffect
 import dev.lackluster.mihelper.app.provider.LocalPreferenceReady
 import dev.lackluster.mihelper.app.screen.MenuPage
 import dev.lackluster.mihelper.app.screen.others.intentresolver.RerankShareTargetsPage
@@ -43,6 +48,14 @@ class MainActivity : HyperXActivity() {
         val appPreferenceActions: AppPreferenceActions = koinInject()
 
         val preferenceReady by appPreferenceActions.readyFlow.collectAsState()
+
+        // 开关开着但 .nomedia 被清掉（比如重装 Telegram）时自动补回
+        LaunchedEffect(preferenceReady) {
+            if (!preferenceReady) return@LaunchedEffect
+            withContext(Dispatchers.IO) {
+                TelegramMediaHider.ensureState(appPreferenceActions.get(Preferences.Plus.HIDE_TELEGRAM_MEDIA))
+            }
+        }
 
         CompositionLocalProvider(
             LocalPreferenceActions provides appPreferenceActions,
