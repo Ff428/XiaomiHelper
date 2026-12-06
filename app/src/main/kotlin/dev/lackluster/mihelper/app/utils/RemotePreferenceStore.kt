@@ -11,6 +11,8 @@ import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.channels.BufferOverflow
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.asSharedFlow
+import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.launch
 
 class RemotePreferenceStore(
@@ -27,10 +29,14 @@ class RemotePreferenceStore(
 
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
 
+    private val _ready = MutableStateFlow(false)
+    val readyFlow = _ready.asStateFlow()
+
     init {
         scope.launch {
             xposedManager.serviceFlow.collect { service ->
                 if (service != null) {
+                    _ready.value = true
                     _globalReloadEvent.emit(Unit)
                 }
             }
