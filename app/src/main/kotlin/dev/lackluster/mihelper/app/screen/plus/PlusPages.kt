@@ -16,7 +16,7 @@ import dev.lackluster.mihelper.data.preference.Preferences
 
 @Composable
 fun PlusCorePatchPage() {
-    if (!LocalPreferenceReady.current) return@Composable
+    if (!LocalPreferenceReady.current) return
     val title = stringResource(R.string.page_plus_core)
     HyperXPage(
         title = title,
@@ -46,7 +46,7 @@ fun PlusCorePatchPage() {
 
 @Composable
 fun PlusSecurityGuardPage() {
-    if (!LocalPreferenceReady.current) return@Composable
+    if (!LocalPreferenceReady.current) return
     val title = stringResource(R.string.page_plus_guard)
     HyperXPage(
         title = title,
@@ -67,7 +67,7 @@ fun PlusSecurityGuardPage() {
 
 @Composable
 fun PlusShareTargetsPage() {
-    if (!LocalPreferenceReady.current) return@Composable
+    if (!LocalPreferenceReady.current) return
     val title = stringResource(R.string.page_plus_share)
     HyperXPage(
         title = title,
@@ -96,7 +96,7 @@ fun PlusShareTargetsPage() {
 
 @Composable
 fun PlusFileTransferPage() {
-    if (!LocalPreferenceReady.current) return@Composable
+    if (!LocalPreferenceReady.current) return
     val title = stringResource(R.string.page_plus_file)
     HyperXPage(
         title = title,
