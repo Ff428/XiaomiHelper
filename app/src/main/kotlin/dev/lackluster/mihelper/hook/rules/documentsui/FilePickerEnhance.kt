@@ -31,6 +31,7 @@ object FilePickerEnhance : BaseHooker() {
     private const val DSU_PKG = "com.google.android.documentsui"
     private const val DSU_PICK = "com.android.documentsui.picker.PickActivity"
     private const val FLAG_PREVIOUS_IS_TOP = 0x02000000
+    private const val REQ_FORWARD = 0x5A11
 
     override fun onInit() {
         registerDisposeCleanup(
@@ -42,20 +43,16 @@ object FilePickerEnhance : BaseHooker() {
 
     override fun onStart() {
         runCatching {
-            val cls = Class.forName(
-                "com.android.fileexplorer.picker.PickMainNavigatorActivity", false, classLoader
+            installForwarder(
+                Class.forName("com.android.fileexplorer.picker.PickMainNavigatorActivity", false, classLoader)
             )
-            val met = cls.getDeclaredMethod("onCreate", Bundle::class.java)
-            met.isAccessible = true
-            met.hook { forwardToDocumentsUi() }
         }
         // MIUI/HyperOS 把 GET_CONTENT(image/*) 解析到「安全访问」界面
         // com.android.photopicker/.hyper.HyperMainActivity，这里转发到 AOSP DocumentsUI
         runCatching {
-            val cls = Class.forName("com.android.photopicker.hyper.HyperMainActivity", false, classLoader)
-            val met = cls.getDeclaredMethod("onCreate", Bundle::class.java)
-            met.isAccessible = true
-            met.hook { forwardToDocumentsUi() }
+            installForwarder(
+                Class.forName("com.android.photopicker.hyper.HyperMainActivity", false, classLoader)
+            )
         }
         runCatching {
             val cls = Class.forName("com.android.documentsui.picker.ActionHandler", false, classLoader)
@@ -68,6 +65,40 @@ object FilePickerEnhance : BaseHooker() {
                     }
                 }
                 result(proceed())
+            }
+        }
+    }
+
+    /**
+     * 给一个 Activity 装「转发到 DocumentsUI + 把结果回传给调用方」的 hook。
+     *
+     * 必须走 startActivityForResult + onActivityResult 回传，
+     * 之前用 startActivity 直接甩过去，调用方的 ActivityResult 收不到结果，选完图就崩；
+     * 而且原 Activity 调 finish 后窗口残留，会看到「安全访问」界面。
+     */
+    private fun installForwarder(cls: Class<*>) {
+        runCatching {
+            val onC = cls.getDeclaredMethod("onCreate", Bundle::class.java)
+            onC.isAccessible = true
+            onC.hook { forwardToDocumentsUi() }
+        }
+        runCatching {
+            val onR = cls.getDeclaredMethod(
+                "onActivityResult",
+                Int::class.javaPrimitiveType,
+                Int::class.javaPrimitiveType,
+                Intent::class.java
+            )
+            onR.isAccessible = true
+            onR.hook {
+                val activity = thisObject as? Activity ?: return@hook result(proceed())
+                val requestCode = args.getOrNull(0) as? Int
+                if (requestCode != REQ_FORWARD) return@hook result(proceed())
+                val resultCode = args.getOrNull(1) as? Int ?: Activity.RESULT_CANCELED
+                val data = args.getOrNull(2) as? Intent
+                runCatching { activity.setResult(resultCode, data) }
+                runCatching { activity.finish() }
+                result(null)
             }
         }
     }
@@ -88,8 +119,8 @@ object FilePickerEnhance : BaseHooker() {
             next.putExtra(KEY_CALLER, calling)
             next.putExtra(KEY_FLAGS, (origin?.flags ?: 0) and (Intent.FLAG_GRANT_READ_URI_PERMISSION or Intent.FLAG_GRANT_WRITE_URI_PERMISSION))
             next.addFlags(FLAG_PREVIOUS_IS_TOP)
-            activity.startActivity(next)
-            activity.finish()
+            // 不在这里 finish：等 DocumentsUI 返回结果，在 onActivityResult 里回传后关掉
+            activity.startActivityForResult(next, REQ_FORWARD)
             result(null)
         }.getOrElse { result(proceed()) }
     }
