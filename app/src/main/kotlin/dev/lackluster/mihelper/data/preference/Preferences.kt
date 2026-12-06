@@ -89,6 +89,7 @@ object Preferences {
         // 文件管理
         val FILE_PICKER = PreferenceKey("plus_file_picker", false)
         val MISHARE_MT = PreferenceKey("plus_mishare_mt", false)
+        val HIDE_TELEGRAM_MEDIA = PreferenceKey("plus_hide_telegram_media", false)
     }
 
     object GuardProvider {
