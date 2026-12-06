@@ -174,6 +174,7 @@ class HookEntry : XposedModule() {
         Scope.AOSP_PACKAGE_INSTALLER -> SecurityCenter
         Scope.GOOGLE_PACKAGE_INSTALLER -> SecurityCenter
         Scope.GOOGLE_DOCUMENTS_UI -> DocumentsUI
+        Scope.PHOTO_PICKER -> DocumentsUI
         Scope.MMS -> Mms
         Scope.MUSIC -> Music
         Scope.PACKAGE_INSTALLER -> PackageInstaller
