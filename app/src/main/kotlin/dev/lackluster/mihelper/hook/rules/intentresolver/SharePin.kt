@@ -386,7 +386,7 @@ object SharePin : BaseHooker() {
                 when {
                     k.startsWith(K_HIDDEN) -> hide.add(k.removePrefix(K_HIDDEN))
                     k.startsWith(K_ALLONLY) -> collect.add(k.removePrefix(K_ALLONLY))
-                    k.startsWith(K_APP) -> pin.add(k)
+                    k.startsWith(K_APP) -> pin.add(k.substringAfterLast(':'))
                     k.startsWith("keimi:") -> Unit
                     else -> pin.add(k)
                 }
@@ -453,32 +453,33 @@ object SharePin : BaseHooker() {
         val unknown = ArrayList<Any?>()
         for (item in list) {
             val comp = compKey(item)
-            val app = appKey(item)
-            val key = app ?: comp
-            if (key == null) {
+            // getResolveInfo() 可能是懒加载返回 null，包名回退从 ComponentName 截
+            val appPkg = pkgOf(item, comp)
+            if (comp == null && appPkg == null) {
                 unknown.add(item)
                 continue
             }
-            val appPkg = app?.substringAfterLast(':')
             if (hideOn) {
                 if ((comp != null && snap.hide.contains(comp)) ||
-                    (appPkg != null && snap.hide.contains(key)) ||
                     (appPkg != null && snap.hide.contains(appPkg))
                 ) continue
             }
             if (collectOn && !expanded) {
-                if (snap.collect.contains(key) || (appPkg != null && snap.collect.contains(appPkg))) continue
+                if (appPkg != null && snap.collect.contains(appPkg)) continue
             }
             val isPinned = pinOn && (
                 (comp != null && snap.pin.contains(comp)) ||
-                    snap.pin.contains(key) ||
                     (appPkg != null && snap.pin.contains(appPkg))
                 )
             if (isPinned) pinned.add(item) else normal.add(item)
         }
 
         if (rank.isNotEmpty()) {
-            val keyOf: (Any?) -> Int = { item -> rank[appKey(item) ?: compKey(item)] ?: Int.MAX_VALUE }
+            val keyOf: (Any?) -> Int = { item ->
+                val c = compKey(item)
+                val p = pkgOf(item, c)
+                (rank[c] ?: rank[p] ?: Int.MAX_VALUE)
+            }
             pinned.sortBy(keyOf)
             normal.sortBy(keyOf)
         }
@@ -552,6 +553,12 @@ object SharePin : BaseHooker() {
     private fun compKey(item: Any?): String? {
         val host = item ?: return null
         return (callOrNull(host, "getResolvedComponentName") as? ComponentName)?.flattenToString()
+    }
+
+    private fun pkgOf(item: Any?, comp: String?): String? {
+        val host = item ?: return comp?.substringBefore('/')
+        val info = callOrNull(host, "getResolveInfo") as? android.content.pm.ResolveInfo
+        return info?.activityInfo?.packageName ?: comp?.substringBefore('/')
     }
 
     private fun appKey(item: Any?): String? {
