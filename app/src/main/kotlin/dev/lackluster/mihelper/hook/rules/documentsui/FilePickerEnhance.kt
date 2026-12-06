@@ -49,6 +49,14 @@ object FilePickerEnhance : BaseHooker() {
             met.isAccessible = true
             met.hook { forwardToDocumentsUi() }
         }
+        // MIUI/HyperOS 把 GET_CONTENT(image/*) 解析到「安全访问」界面
+        // com.android.photopicker/.hyper.HyperMainActivity，这里转发到 AOSP DocumentsUI
+        runCatching {
+            val cls = Class.forName("com.android.photopicker.hyper.HyperMainActivity", false, classLoader)
+            val met = cls.getDeclaredMethod("onCreate", Bundle::class.java)
+            met.isAccessible = true
+            met.hook { forwardToDocumentsUi() }
+        }
         runCatching {
             val cls = Class.forName("com.android.documentsui.picker.ActionHandler", false, classLoader)
             val met = cls.getDeclaredMethod("initLocation", Intent::class.java)
