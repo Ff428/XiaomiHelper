@@ -408,10 +408,22 @@ object SharePin : BaseHooker() {
         collectOn: Boolean,
         expanded: Boolean
     ) {
-        val field = findField(host, name) ?: return
+        val field = findField(host, name)
+        if (field == null) {
+            log("reorderField $name: NOT FOUND on " + host.javaClass.simpleName)
+            return
+        }
+        val raw = runCatching { field.get(host) }.getOrNull()
         @Suppress("UNCHECKED_CAST")
-        val origin = runCatching { field.get(host) }.getOrNull() as? List<Any?> ?: return
-        if (origin.isEmpty()) return
+        val origin = raw as? List<Any?>
+        if (origin == null) {
+            log("reorderField $name: not a list (" + (raw?.javaClass?.simpleName ?: "null") + ")")
+            return
+        }
+        if (origin.isEmpty()) {
+            log("reorderField $name: empty")
+            return
+        }
         val merged = buildOrdered(origin, snap, pinOn, hideOn, collectOn, expanded)
         log("reorderField " + name + " " + origin.size + " -> " + merged.size + " same=" + (merged == origin))
         if (merged == origin) return
