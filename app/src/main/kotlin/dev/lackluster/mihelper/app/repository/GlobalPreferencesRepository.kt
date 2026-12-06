@@ -25,6 +25,7 @@ class GlobalPreferencesRepository(
     private val context: Context,
     private val prefStore: RemotePreferenceStore
 ) {
+    val readyFlow = prefStore.readyFlow
     private val _uiConfigFlow = MutableStateFlow(
         HyperXLayoutConfig(
             isBlurEnabled = Preferences.App.HAZE_BLUR.default,
