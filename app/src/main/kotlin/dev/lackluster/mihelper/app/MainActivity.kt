@@ -14,6 +14,7 @@ import dev.lackluster.mihelper.app.screen.settings.ModuleSettingsPage
 import dev.lackluster.mihelper.app.state.GlobalUIViewModel
 import dev.lackluster.hyperx.ui.preference.core.LocalPreferenceActions
 import dev.lackluster.mihelper.app.provider.AppPreferenceActions
+import dev.lackluster.mihelper.app.provider.LocalPreferenceReady
 import dev.lackluster.mihelper.app.screen.MenuPage
 import dev.lackluster.mihelper.app.screen.others.intentresolver.RerankShareTargetsPage
 import dev.lackluster.mihelper.app.screen.systemui.SystemUIPage
@@ -41,8 +42,11 @@ class MainActivity : HyperXActivity() {
 
         val appPreferenceActions: AppPreferenceActions = koinInject()
 
+        val preferenceReady by appPreferenceActions.readyFlow.collectAsState()
+
         CompositionLocalProvider(
-            LocalPreferenceActions provides appPreferenceActions
+            LocalPreferenceActions provides appPreferenceActions,
+            LocalPreferenceReady provides preferenceReady
         ) {
             HyperXAppLayout(
                 config = uiConfig,
