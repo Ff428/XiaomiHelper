@@ -109,7 +109,14 @@ object FilePickerEnhance : BaseHooker() {
         if (calling.isNullOrEmpty() || calling == "com.android.fileexplorer") {
             return result(proceed())
         }
-        return runCatching {
+        // 先让原 Activity 正常跑完 onCreate，生命周期完整，onActivityResult 才会回调；
+        // 再把它的窗口做成全透明，避免返回时露出「安全访问」的空白界面。
+        val value = proceed()
+        runCatching {
+            activity.window?.setBackgroundDrawable(android.graphics.drawable.ColorDrawable(0))
+            activity.window?.setDimAmount(0f)
+        }
+        runCatching {
             val origin = activity.intent
             val next = Intent(origin)
             if (origin?.action != Intent.ACTION_GET_CONTENT) {
@@ -121,7 +128,7 @@ object FilePickerEnhance : BaseHooker() {
             next.addFlags(FLAG_PREVIOUS_IS_TOP)
             // 不在这里 finish：等 DocumentsUI 返回结果，在 onActivityResult 里回传后关掉
             activity.startActivityForResult(next, REQ_FORWARD)
-            result(null)
-        }.getOrElse { result(proceed()) }
+        }
+        return result(value)
     }
 }
