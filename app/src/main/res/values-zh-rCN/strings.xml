@@ -811,4 +811,6 @@
     <string name="plus_share_collapse_limit_tips">分享面板默认展开的 App 个数，1-20</string>
     <string name="plus_file_picker">文件选择器增强</string>
     <string name="plus_mishare_mt">互传转 MT 管理器</string>
+    <string name="plus_hide_telegram_media">屏蔽 Telegram 相册</string>
+    <string name="plus_hide_telegram_media_tips">只把 Telegram 的图片/视频从相册与分享面板隐藏，不影响其他应用</string>
 </resources>
