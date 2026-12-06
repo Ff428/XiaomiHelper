@@ -9,12 +9,19 @@ import dev.lackluster.hyperx.ui.preference.SwitchPreference
 import dev.lackluster.hyperx.ui.preference.ValuePosition
 import dev.lackluster.hyperx.ui.preference.itemPreferenceGroup
 import dev.lackluster.mihelper.R
+import dev.lackluster.mihelper.app.component.RebootActionItem
+import dev.lackluster.mihelper.data.Scope
 import dev.lackluster.mihelper.data.preference.Preferences
 
 @Composable
 fun PlusCorePatchPage() {
     val title = stringResource(R.string.page_plus_core)
-    HyperXPage(title = title) {
+    HyperXPage(
+        title = title,
+        actions = {
+            RebootActionItem(appName = title, appPkg = arrayOf(Scope.SYSTEM))
+        }
+    ) {
         itemPreferenceGroup(
             key = R.string.page_plus_core,
             title = title,
@@ -38,7 +45,12 @@ fun PlusCorePatchPage() {
 @Composable
 fun PlusSecurityGuardPage() {
     val title = stringResource(R.string.page_plus_guard)
-    HyperXPage(title = title) {
+    HyperXPage(
+        title = title,
+        actions = {
+            RebootActionItem(appName = title, appPkg = arrayOf(Scope.SECURITY_CENTER, Scope.SECURITY_ADD, Scope.PACKAGE_INSTALLER))
+        }
+    ) {
         itemPreferenceGroup(
             key = R.string.page_plus_guard,
             title = title,
@@ -53,7 +65,12 @@ fun PlusSecurityGuardPage() {
 @Composable
 fun PlusShareTargetsPage() {
     val title = stringResource(R.string.page_plus_share)
-    HyperXPage(title = title) {
+    HyperXPage(
+        title = title,
+        actions = {
+            RebootActionItem(appName = title, appPkg = arrayOf(Scope.MI_INTENT_RESOLVER))
+        }
+    ) {
         itemPreferenceGroup(
             key = R.string.page_plus_share,
             title = title,
@@ -76,7 +93,12 @@ fun PlusShareTargetsPage() {
 @Composable
 fun PlusFileTransferPage() {
     val title = stringResource(R.string.page_plus_file)
-    HyperXPage(title = title) {
+    HyperXPage(
+        title = title,
+        actions = {
+            RebootActionItem(appName = title, appPkg = arrayOf(Scope.FILE_EXPLORER, Scope.GOOGLE_DOCUMENTS_UI, Scope.MISHARE_CONNECTIVITY))
+        }
+    ) {
         itemPreferenceGroup(
             key = R.string.page_plus_file,
             title = title,
