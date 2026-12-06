@@ -11,7 +11,8 @@ object MiIntentResolver : BaseHooker() {
 
     override fun onInit() {
         attach(SharePanelStyle)
-        attach(SharePin)
+        // 系统分享改由 HyperF 原始字节码（hf.ns2）负责，避免两套 hook 互相覆盖
+        // attach(SharePin)
         attach(RerankTargets)
     }
 }
