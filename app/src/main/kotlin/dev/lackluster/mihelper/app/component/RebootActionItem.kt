@@ -77,8 +77,10 @@ fun RebootActionItem(
                     success = result.isSuccess
                 } else {
                     appPkg.forEach { packageName ->
+                        // killall 在目标进程不存在时退出码为 1，会被误判成「没有 root」，
+                        // 这里统一吞掉退出码：进程本来就不在运行，等于已经重启完成。
                         val result = SystemCommander.execAsync(
-                            command = "killall $packageName",
+                            command = "killall $packageName >/dev/null 2>&1; true",
                             useRoot = true,
                             silent = true
                         )
