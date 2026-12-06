@@ -9,6 +9,9 @@ import dev.lackluster.hyperx.ui.preference.SwitchPreference
 import dev.lackluster.hyperx.ui.preference.ValuePosition
 import dev.lackluster.hyperx.ui.preference.itemPreferenceGroup
 import dev.lackluster.mihelper.R
+import kotlinx.coroutines.launch
+import dev.lackluster.mihelper.app.utils.TelegramMediaHider
+import androidx.compose.runtime.rememberCoroutineScope
 import dev.lackluster.mihelper.app.component.RebootActionItem
 import dev.lackluster.mihelper.data.Scope
 import dev.lackluster.mihelper.app.provider.LocalPreferenceReady
@@ -111,6 +114,15 @@ fun PlusFileTransferPage() {
         ) {
             SwitchPreference(key = Preferences.Plus.FILE_PICKER, title = stringResource(R.string.plus_file_picker))
             SwitchPreference(key = Preferences.Plus.MISHARE_MT, title = stringResource(R.string.plus_mishare_mt))
+            val hideTelegramScope = rememberCoroutineScope()
+            SwitchPreference(
+                key = Preferences.Plus.HIDE_TELEGRAM_MEDIA,
+                title = stringResource(R.string.plus_hide_telegram_media),
+                summary = stringResource(R.string.plus_hide_telegram_media_tips),
+                onCheckedChange = { enabled ->
+                    hideTelegramScope.launch { TelegramMediaHider.apply(enabled) }
+                }
+            )
         }
     }
 }
